@@ -6,8 +6,8 @@ Takes one ticket from code to an open MR. Merging stays with you.
 
 The stages run in this order, and the first one that can't be resolved ends the run:
 
-1. **Branch:** stays on the current worktree or feature branch, otherwise creates a worktree from
-   the up to date default branch.
+1. **Branch:** fetches `origin`, then stays on the current worktree or feature branch, otherwise
+   creates worktree `../<repo>-<n>` on branch `ticket/<n>` from `origin/<default>`.
 2. **Develop:** runs `/develop-ticket` and continues only on `RESULT: PASS`.
 3. **E2E:** runs `/e2e` in a new sub-agent against every acceptance criterion, then fixes what
    fails. It is skipped when the change has no visible behaviour on a web, API, CLI or desktop

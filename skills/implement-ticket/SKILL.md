@@ -11,7 +11,7 @@ Take ticket $ARGUMENTS through every stage in order. At the first stage you cann
 
 ## Steps
 
-1. **Branch.** If you are in a worktree or on a feature branch, stay there. Otherwise create a worktree from the up to date default branch. `<base>` is `git merge-base HEAD origin/<default-branch>` after a fetch, so the reviews cover exactly what the MR will contain.
+1. **Branch.** Run `git fetch origin`; `<default>` is the branch `origin/HEAD` points to. In a worktree or on a feature branch, stay there. Otherwise run `git worktree add -b ticket/<n> ../<repo>-<n> origin/<default>` and work in it. `<base>` is `git merge-base HEAD origin/<default>`, so the reviews cover exactly what the MR will contain.
 2. **Develop.** Run `/develop-ticket <n>`. Continue only on `RESULT: PASS`.
 3. **E2E.** Follow _E2E run_ when the change alters behaviour visible through a web, API, CLI or desktop surface and the repo has an `E2E.md`. Otherwise record `SKIPPED: <reason>`.
 4. **Review.** Run `/run-review <base>...HEAD --spec <n>` and collect its findings. `RESULT: BLOCKED` ends the run, with those findings under _Open findings_.
