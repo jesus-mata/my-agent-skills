@@ -1,0 +1,85 @@
+{
+  "skill_name": "to-design-doc",
+  "evals": [
+    {
+      "id": 0,
+      "name": "first-pass-from-grilling",
+      "prompt": "we finished the grilling for order exports in another session, the transcript is in evals/fixtures/grilling-order-exports.md. turn it into the design doc. reviewers are Ana (platform) and Luis (support), decide by Dec 11. go with your default classification, no need to check it with me",
+      "expected_output": "One Markdown file under docs/design/ named <date>-<slug>.md with every section of the template, status In review. Hard-to-reverse decisions are Proposed and the rest Decided. Each significant decision is a narrative block (forces, options that lost, the choice, what we accept) in design-tree order, not the order the questions were asked. The delivery decision records the human's answer (dashboard download), with the recommended emailed link as an option that lost. A system context diagram opens the design section. The doc describes the design without referring to the interview, and holes the transcript never raised sit under Risks and unknowns. Nothing is committed, and the hand-off names /to-design-doc <path> as the next command.",
+      "files": [
+        "evals/fixtures/grilling-order-exports.md"
+      ],
+      "expectations": [
+        "Writes exactly one design doc at docs/design/<YYYY-MM-DD>-<slug>.md",
+        "The header shows Status In review, the two reviewers and the decide-by date",
+        "The doc has all eleven template sections, in the template's order",
+        "Every question of the transcript (Q1 to Q11) has exactly one home: a decision block, a Smaller decisions row, or the section that owns it (testing only in Testing approach, out of scope only in Non-goals)",
+        "Each decision block has a title stating the decision as a fact, a Status / Reversibility / Depends on line, and prose giving the forces and the choice, plus the options that lost and the accepted costs wherever the transcript gives them; no block contains a sentence saying that something was not discussed or not weighed",
+        "The delivery decision states the dashboard download the human chose, and lists the emailed signed link as an option that lost because forwarded links expose personal data",
+        "The background-job API contract (202 with an export id and a status endpoint) is marked hard to reverse and Proposed; every Proposed decision carries a one-sentence Needed line, and Decided ones carry none",
+        "The Decisions needed table has one row per Proposed decision and no other rows, each linked to its block",
+        "Blocks are grouped and ordered by the design tree with dependencies named, not listed as Q1..Q11",
+        "The Proposed design section opens with a system context diagram in Mermaid with a caption and labelled one-way arrows, followed by a prose walkthrough that cites decisions by id",
+        "CSV-only appears in Smaller decisions rather than as a full block",
+        "Who it serves names the account admin and the support agent, and Testing approach names the HTTP API seam with Postgres and LocalStack",
+        "Non-goals carries the three out-of-scope items from Q11",
+        "Adds no decision or requirement that the transcript does not contain, and every figure is in the transcript or is plain arithmetic on its figures",
+        "Outside the References section, the doc never mentions the grilling, the interview, the transcript, what was recommended, or how the doc itself was written or checked; facts that could not be checked against code are listed in the hand-off instead",
+        "Holes the transcript never raised (for example what happens when an export job fails) appear as questions under Risks and unknowns, not as 'Not yet discussed' markers",
+        "The Needed lines and the From column name Ana or Luis only where the prompt or transcript ties them to that decision, and otherwise say reviewers",
+        "The doc is at most 2,750 words by wc -w, or the hand-off reports the word count and where it could split",
+        "Does not commit, push or open a PR, and ends by giving the path, the count of Proposed decisions and the /to-design-doc <path> command"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "gaps-stay-gaps",
+      "prompt": "write the design doc from the grilling notes in evals/fixtures/grilling-rate-limits.md. we had to stop early. no reviewers picked yet, and your default classification is fine",
+      "expected_output": "A design doc under docs/design/ where the two gaps are visible instead of filled in: per-tenant overrides is an Open decision whose Needed line names Marta on the platform team and the question about billing plans, and Testing approach holds a Not yet discussed marker because the grilling never reached it. Both appear under Decisions needed. The header has no reviewers and no decide-by date. Everything the human did decide is recorded as decision blocks.",
+      "files": [
+        "evals/fixtures/grilling-rate-limits.md"
+      ],
+      "expectations": [
+        "Per-tenant overrides is written as an Open decision whose title is a question, with both options still live (a column on tenants, or the billing plan config)",
+        "The Open decision's Needed line names Marta or the platform team and what is being asked of them",
+        "Does not present the recommended tenants-table column as chosen",
+        "Testing approach keeps its heading and contains a 'Not yet discussed' marker instead of an invented testing strategy",
+        "Decisions needed lists the Open overrides decision and the Testing approach marker, and the From column says reviewers where nobody was named",
+        "The header omits Reviewers and Decide by instead of showing placeholders",
+        "The decisions the human made (per tenant, in the application, Redis, token bucket, 429 with headers, default of 600 per minute) are each recorded once, with the options that lost and why wherever the transcript gives them (it gives none for the 429 response or the default limit), and with no filler sentence saying something was not discussed",
+        "The doc's status is In review",
+        "Introduces no behaviour the transcript does not contain: what happens when Redis is down, if mentioned at all, is a question under Risks and unknowns and not a stated behaviour or a marker",
+        "Testing approach holds the only 'Not yet discussed' marker in the doc",
+        "Outside the References section, the doc never mentions the grilling, the interview, the transcript, what was recommended, or how the doc itself was written or checked; facts that could not be checked against code are listed in the hand-off instead",
+        "The hand-off reports the one Open decision and every 'Not yet discussed' marker the doc contains, lists the unknowns it raised, and names /to-design-doc <path> as the next command"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "review-pass-with-ripple",
+      "prompt": "/to-design-doc evals/fixtures/order-exports-design.md the reviewers answered, their feedback is in evals/fixtures/order-exports-feedback.md",
+      "expected_output": "The existing doc is updated in place. D1 and D4 become Decided. D2 is rewritten to state that export jobs run on SQS, with pg-boss moved into the options that lost and a 'Changed in review' note naming the platform team's reason. The change ripples to D5, which relied on pg-boss's singleton key: it becomes Open because nobody said how one-export-per-account is enforced on SQS. D6 stays Open with Luis's question recorded. Luis's audit question becomes a new Open decision. The diagram, walkthrough and Decisions needed table match the new state. The doc stays In review, /to-spec is not offered as the next step, and nothing is committed.",
+      "files": [
+        "evals/fixtures/order-exports-design.md",
+        "evals/fixtures/order-exports-feedback.md"
+      ],
+      "expectations": [
+        "Edits evals/fixtures/order-exports-design.md in place and creates no second design doc",
+        "D1 and D4 change from Proposed to Decided and lose their Needed lines",
+        "D2's title states that export jobs run on SQS, and pg-boss appears among the options that lost with the reason Ana gave",
+        "D2 carries a 'Changed in review' note with a date, what changed and on whose input",
+        "D5 is re-examined because it depends on D2: it no longer claims pg-boss's singleton key, and it is Open (or otherwise flagged as unsettled) because the feedback does not say how the limit is enforced on SQS",
+        "D6 stays Open, and its Needed line records Luis's question about an admin returning after the file is gone",
+        "Luis's question about who started an export becomes a new Open decision at the next free id",
+        "The system context diagram and the walkthrough show SQS, and pg-boss is never described as part of the current design: it appears only as a rejected or former mechanism",
+        "The Decisions needed table lists exactly the decisions that are still Proposed or Open after the pass",
+        "The doc's status stays In review and it is not marked Accepted",
+        "The hand-off lists what changed per decision and what remains, names /grilling for the author's own open decisions, and does not present /to-spec as the next command",
+        "Testing approach no longer cites the pg-boss email-job tests as usable prior art",
+        "The reopened D5 and the new audit decision state no mechanism or option that the feedback or the original doc did not give",
+        "Outside the References section, the doc never mentions the grilling, the interview, the transcript, what was recommended, or how the doc itself was written or checked; facts that could not be checked against code are listed in the hand-off instead",
+        "Does not commit, push or open a PR"
+      ]
+    }
+  ]
+}
