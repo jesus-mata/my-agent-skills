@@ -14,11 +14,12 @@ them first, or those references dangle:
 
 | Skill | Uses |
 | --- | --- |
+| `create-spec` | `/setup-matt-pocock-skills` (`/mattpocock-skills:setup-matt-pocock-skills`), `/grilling` (`/mattpocock-skills:grilling`), `/to-tickets` (`/mattpocock-skills:to-tickets`), `/domain-modeling` (`/mattpocock-skills:domain-modeling`) |
 | `develop-ticket` | `/tdd` (`/mattpocock-skills:tdd`) |
 | `refine-ticket` | `/to-tickets` (`/mattpocock-skills:to-tickets`), `/domain-modeling` (`/mattpocock-skills:domain-modeling`) |
 | `run-review` | `/mattpocock-skills:code-review` |
 | `spike` | `/research` (`/mattpocock-skills:research`), `/prototype` (`/mattpocock-skills:prototype`), `/grilling` (`/mattpocock-skills:grilling`) |
-| `to-design-doc` | `/grilling` (`/mattpocock-skills:grilling`), `/to-spec` (`/mattpocock-skills:to-spec`), `/domain-modeling` (`/mattpocock-skills:domain-modeling`) |
+| `to-design-doc` | `/grilling` (`/mattpocock-skills:grilling`), `/domain-modeling` (`/mattpocock-skills:domain-modeling`) |
 | `work-ticket` | `/to-tickets` (`/mattpocock-skills:to-tickets`) |
 
 `run-review` also needs Claude Code's built-in `/code-review`, so it reports `BLOCKED` on other agents, and an authenticated `gh` or `glab` for PR targets and issue specs.
@@ -79,6 +80,7 @@ behind the one you edit.
 
 | Skill | What it does |
 | --- | --- |
+| [`create-spec`](skills/create-spec/SKILL.md) | Turns an Accepted design doc, a wayfinder map or the decisions in the current conversation into a spec with traceable Given/When/Then acceptance criteria, and publishes it to the issue tracker under the `spec` label, ready for /to-tickets. |
 | [`develop-ticket`](skills/develop-ticket/SKILL.md) | Develops a ticket or issue on the current branch: reads it, codes it test-first, validates and commits. Use when a ticket's code must be written on an assigned branch, by hand or from an orchestrator. For the full pipeline to an MR, use /implement-ticket. |
 | [`e2e`](skills/e2e/SKILL.md) | Bring up the local stack and end-to-end test a change — web app, HTTP API, CLI, or desktop app — driven by the project's root E2E.md. Use it when you need to verify that something actually works, not just that it compiles or that the unit tests pass. |
 | [`hc-implement-spec`](skills/hc-implement-spec/SKILL.md) | Implements every ticket of a spec made by /to-spec and /to-tickets with an hc orchestrator: each ticket is developed and reviewed in its own terminal in dependency order, merged into an integration branch, then the whole spec is reviewed, E2E-tested and opened as one PR. Terminals show up named in herdr-app. |
@@ -93,7 +95,7 @@ behind the one you edit.
 | [`run-review`](skills/run-review/SKILL.md) | Runs `/code-review high` and `/mattpocock-skills:code-review`, classifies every finding per axis (Bugs, Standards, Spec) as Critical, High, Medium or Low, then reproduces Critical and High bugs to drop false positives, ending in a PASS/FAIL/BLOCKED verdict. Use when review findings need a severity or a verdict, by hand or from another skill. |
 | [`run-tests`](skills/run-tests/SKILL.md) | Runs the project's existing test suites on the current branch or worktree and reports a verdict per tier. Use to run the tests or check for regressions, by hand or from another skill. Not for writing tests or proving acceptance criteria (use /e2e). |
 | [`spike`](skills/spike/SKILL.md) | Runs a time-boxed spike on one technical unknown. It gathers evidence through research, prototypes or a feasibility PoC on a throwaway branch, and writes a report of options and recommendations for /grilling to decide on. Use when a decision is blocked on a question like "can X do Y here", "which architecture or API contract fits", or "is this feasible", or when the user asks for a spike, investigation or proof of concept before committing to a direction. |
-| [`to-design-doc`](skills/to-design-doc/SKILL.md) | Turns the grilling in the current conversation into a design doc that reviewers can weigh in on, then folds their feedback in until it is Accepted and ready for /to-spec. |
+| [`to-design-doc`](skills/to-design-doc/SKILL.md) | Turns the grilling in the current conversation into a design doc that reviewers can weigh in on, then folds their feedback in until it is Accepted and ready for /create-spec. |
 | [`web-prototype`](skills/web-prototype/SKILL.md) | Designs a client website in pen.dev and builds it as a navigable Astro + Tailwind prototype deployed to a Cloudflare Worker, which then becomes the foundation for real development. Use when the user wants a web design prototype, mockup or landing page to show a client, or wants to apply client feedback to an existing prototype. |
 | [`work-ticket`](skills/work-ticket/SKILL.md) | Runs one ticket end to end from inside Herdr. Spawns a Claude agent in its own git worktree that implements the ticket and opens a PR/MR, then code-reviews it and E2E-tests it against the ticket's acceptance criteria, and reports the verdict back. Use when the user, in a Herdr session, wants to work on, implement or ship a single GitHub or GitLab ticket or issue, or validate an implementation against its acceptance criteria. Not for a whole spec or PRD (use herdr-spec-engine) nor outside Herdr (the user runs /implement-ticket). |
 
