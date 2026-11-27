@@ -1,6 +1,6 @@
 # hc-implement-spec
 
-Implements every ticket of a spec made by `/to-spec` and `/to-tickets`, in the order of their
+Implements every ticket of a spec made by `/create-spec` and `/cut-tickets`, in the order of their
 blocking graph, on one integration branch, then reviews and E2E-tests the whole spec and opens one
 PR. Each ticket runs in its own `hc` terminal, and inside Herdr every terminal gets its own named
 tab. Merging the PR stays with you.

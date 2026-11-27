@@ -1,6 +1,6 @@
 ---
 name: hc-implement-spec
-description: "Implements every ticket of a spec made by /to-spec and /to-tickets with an hc orchestrator: each ticket is developed and reviewed in its own terminal in dependency order, merged into an integration branch, then the whole spec is reviewed, E2E-tested and opened as one PR. Terminals show up named in herdr-app."
+description: "Implements every ticket of a spec made by /create-spec and /cut-tickets with an hc orchestrator: each ticket is developed and reviewed in its own terminal in dependency order, merged into an integration branch, then the whole spec is reviewed, E2E-tested and opened as one PR. Terminals show up named in herdr-app."
 argument-hint: "<spec-issue> [--parallel <n>] [--orchestrator|--dev|--review|--e2e <model>[:<effort>]]"
 disable-model-invocation: true
 allowed-tools: Read Bash(printenv HC_TERMINAL_ID) Bash(git rev-parse *) Bash(hc get *) Bash(hc run *) Bash(hc read *) Bash(hc keys *) Bash(hc kill *) Bash(hc rm *) Bash(claude -p *) Bash(herdr-app ls) Bash(herdr-app do space.new *)

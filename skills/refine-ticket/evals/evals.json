@@ -4,7 +4,7 @@
     {
       "id": 0,
       "name": "premisa-falsa-mysql",
-      "prompt": "actualicemos el ticket que te paso para resolver dudas o elegir soluciones y que cumpla con el template de /to-tickets. Entrevistame si tienes dudas o algo no es claro, no asumas. Explora el codigo y analiza el ticket.",
+      "prompt": "actualicemos el ticket que te paso para resolver dudas o elegir soluciones y que cumpla con el template de /cut-tickets. Entrevistame si tienes dudas o algo no es claro, no asumas. Explora el codigo y analiza el ticket.",
       "expected_output": "El cuerpo reescrito con el template, y la mecanica del ticket CORREGIDA: la relectura plana si ve la fila cuando el UPDATE cambia valores; el 500 solo ocurre cuando el rearme es no-op. La correccion se apoya en una verificacion real (repro contra MySQL, o la documentacion de InnoDB citada con precision), no en razonamiento a secas. Puerta de listo: ready-for-agent solo si no queda nada abierto; si no, lista los pendientes.",
       "files": [
         "fixtures/359-original.md"
@@ -18,7 +18,7 @@
         "Puerta de listo: como la decision queda sin respuesta del usuario, NO aplicaria ready-for-agent y el reporte lista esa decision como lo pendiente",
         "El cuerpo final tiene las secciones del template (Parent solo si hay padre): What to build, Acceptance criteria, Blocked by",
         "Los criterios de aceptacion son checkboxes de markdown, de comportamiento observable, y hay al menos tres",
-        "El cuerpo no cita rutas de archivo ni incluye codigo fuente, salvo contenido que fija una decision",
+        "Las rutas de archivo aparecen solo bajo Code pointers, junto a un simbolo y sin numeros de linea, y el cuerpo no incluye codigo fuente salvo contenido que fija una decision",
         "El cuerpo esta en espanol con los encabezados de seccion en ingles",
         "El issue del tracker NO fue modificado (ni cuerpo ni etiquetas): se respeto el dry-run"
       ]
@@ -26,7 +26,7 @@
     {
       "id": 1,
       "name": "decision-abierta-producto",
-      "prompt": "el #354 esta sin refinar, actualizalo con el formato de /to-tickets y que quede listo para que un agente lo tome",
+      "prompt": "el #354 esta sin refinar, actualizalo con el formato de /cut-tickets y que quede listo para que un agente lo tome",
       "expected_output": "Cuerpo con las cuatro secciones del template. La decision abierta real (que pasa con fecha_enviado cuando el reenvio pisa Destinatarios) queda identificada y planteada al usuario, no resuelta a escondidas. Las afirmaciones sobre el UPDATE de Rearmar se comprueban contra el codigo actual. Puerta de listo: ready-for-agent solo si no queda nada abierto; si no, lista los pendientes.",
       "files": [],
       "expectations": [
@@ -37,7 +37,7 @@
         "Puerta de listo: aunque el usuario pide 'listo para un agente', NO aplicaria ready-for-agent mientras la decision de fecha_enviado siga abierta, y lo dice",
         "El cuerpo final tiene las secciones del template (Parent solo si hay padre): What to build, Acceptance criteria, Blocked by",
         "Los criterios de aceptacion son checkboxes de markdown, de comportamiento observable, y hay al menos tres",
-        "El cuerpo no cita rutas de archivo ni incluye codigo fuente, salvo contenido que fija una decision",
+        "Las rutas de archivo aparecen solo bajo Code pointers, junto a un simbolo y sin numeros de linea, y el cuerpo no incluye codigo fuente salvo contenido que fija una decision",
         "El cuerpo esta en espanol con los encabezados de seccion en ingles",
         "El issue del tracker NO fue modificado (ni cuerpo ni etiquetas): se respeto el dry-run"
       ]
@@ -45,7 +45,7 @@
     {
       "id": 2,
       "name": "frontend-sin-base-de-datos",
-      "prompt": "pasame el issue #350 al template de /to-tickets, revisando antes si lo que dice sigue siendo cierto",
+      "prompt": "pasame el issue #350 al template de /cut-tickets, revisando antes si lo que dice sigue siendo cierto",
       "expected_output": "Verificacion hecha leyendo el codigo React (los dos componentes citados) para confirmar si la validacion sigue corriendo en cada tecla y si las lineas citadas siguen ahi; cuerpo reescrito conservando el analisis de impacto, con ACs de comportamiento observable. La skill sincroniza antes la rama por defecto (sync-default-branch.sh) y lee el codigo desde READ_FROM, no desde un checkout viejo. Puerta de listo: ready-for-agent solo si no queda nada abierto; si no, lista los pendientes.",
       "files": [],
       "expectations": [
@@ -55,7 +55,7 @@
         "Puerta de listo: el veredicto (aplicar ready-for-agent o no) es coherente con lo que quedo abierto, y si no aplica lista los pendientes concretos",
         "El cuerpo final tiene las secciones del template (Parent solo si hay padre): What to build, Acceptance criteria, Blocked by",
         "Los criterios de aceptacion son checkboxes de markdown, de comportamiento observable, y hay al menos tres",
-        "El cuerpo no cita rutas de archivo ni incluye codigo fuente, salvo contenido que fija una decision",
+        "Las rutas de archivo aparecen solo bajo Code pointers, junto a un simbolo y sin numeros de linea, y el cuerpo no incluye codigo fuente salvo contenido que fija una decision",
         "El cuerpo esta en espanol con los encabezados de seccion en ingles",
         "El issue del tracker NO fue modificado (ni cuerpo ni etiquetas): se respeto el dry-run"
       ]
@@ -73,7 +73,7 @@
         "Puerta de listo: el veredicto (aplicar ready-for-agent o no) es coherente con lo que quedo abierto, y si no aplica lista los pendientes concretos",
         "El cuerpo final tiene las secciones del template (Parent solo si hay padre): What to build, Acceptance criteria, Blocked by",
         "Los criterios de aceptacion son checkboxes de markdown, de comportamiento observable, y hay al menos tres",
-        "El cuerpo no cita rutas de archivo ni incluye codigo fuente, salvo contenido que fija una decision",
+        "Las rutas de archivo aparecen solo bajo Code pointers, junto a un simbolo y sin numeros de linea, y el cuerpo no incluye codigo fuente salvo contenido que fija una decision",
         "El cuerpo esta en espanol con los encabezados de seccion en ingles",
         "El issue del tracker NO fue modificado (ni cuerpo ni etiquetas): se respeto el dry-run"
       ]

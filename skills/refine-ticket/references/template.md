@@ -1,36 +1,27 @@
 # The ticket format, section by section
 
 Contents: [Template](#the-template) · [What to build](#what-to-build) ·
-[Acceptance criteria](#acceptance-criteria) · [Blocked by](#blocked-by) · [Trailer](#trailer) ·
+[Acceptance criteria](#acceptance-criteria) · [Out of scope](#out-of-scope) · [Blocked by](#blocked-by) · [Trailer](#trailer) ·
 [Worked example](#worked-example)
 
 ## The template
 
-The template is `/to-tickets`', copied here because plugin paths carry version numbers.
+The format is `/cut-tickets`'. Read [its template](../../cut-tickets/references/template.md) for the
+headings, their order and the rules of each section: Parent, What to build, Acceptance criteria,
+Decisions and constraints, Code pointers, Verification, Out of scope, Blocked by. This file adds what
+changes when a ticket is refined instead of cut from a spec.
 
-```markdown
-## Parent
+A ticket with no parent spec:
 
-A reference to the parent ticket (omit the section entirely if there is none).
+- omits `## Parent`
+- has criteria with no `AC-n` ids, since no spec states them
+- cites each decision as settled by the user in phase 6, or as what the code already implies
+- takes its gate from the repo's build files, and its seam and prior art from phase 3
 
-## What to build
-
-The end-to-end behaviour this ticket makes work, from the user's perspective — not layer-by-layer
-implementation.
-
-## Acceptance criteria
-
-- [ ] Criterion 1
-- [ ] Criterion 2
-
-## Blocked by
-
-- A reference to each blocking ticket, or "None — can start immediately".
-```
-
-No file paths and no code snippets: both go stale within weeks. The one exception is content that pins
-a decision more precisely than prose can — a state machine, a schema, a type shape, a result table from
-a reproduction — trimmed to the decision-rich part.
+File paths appear only under Code pointers, beside the symbol they locate, and never with a line
+number: lines move with every commit. A snippet belongs in a ticket only when it pins a decision more
+precisely than prose can — a state machine, a schema, a type shape, a result table from a
+reproduction — trimmed to the decision-rich part.
 
 ## What to build
 
@@ -38,15 +29,12 @@ Open with the behaviour, in one paragraph, from outside the system: what someone
 now, what should happen instead. If the reader stops after that paragraph they should still know
 what "done" looks like.
 
-Then the analysis the original ticket carried, as `###` subsections. The two that usually earn their
+Then the analysis the original ticket carried, as `###` subsections. The one that usually earns its
 place:
 
 - **Why it fails, precisely.** The verified mechanism from the falsification phase — including the
   condition that makes it fire, which is the part unverified tickets get wrong. If a claim was
   corrected, this is where the corrected version lives.
-- **What's deliberately out of scope**, with the reason. Without it the implementer either widens
-  the ticket or worries they missed something. "Not necessary for the user to stop seeing X" is a
-  complete reason.
 
 Give the *why* behind non-obvious constraints: "the sweep must not take new locks, because it runs over
 every tenant on a timer" lets the implementer reason about cases you didn't foresee.
@@ -70,6 +58,11 @@ Aim for criteria that cover, in whatever order fits:
   doesn't. "A double returning null isn't enough here: what's under test is the engine's semantics,
   not the service's contract."
 - The project's own bar for green (the suite, the typecheck) when the change is risky
+
+## Out of scope
+
+What is deliberately left out, with the reason. Without it the implementer either widens the ticket
+or worries they missed something. "Not necessary for the user to stop seeing X" is a complete reason.
 
 ## Blocked by
 
