@@ -61,7 +61,7 @@ decision by decision, then:
 - **In review**: what remains, each item with what it needs and from whom. For Open decisions
   that are the author's own to settle, name `/grilling <path>` (`/mattpocock-skills:grilling`),
   followed by `/to-design-doc <path>` again.
-- **Accepted**: the next command, run in a new session: `/to-spec <path>`
-  (`/mattpocock-skills:to-spec`). List the hard-to-reverse decisions as ADR candidates for
-  `/domain-modeling` (`/mattpocock-skills:domain-modeling`), which owns the ADR format and the
-  test for when one is warranted.
+- **Accepted**: the next command, run in a new session: `/create-spec <path>`. List the
+  hard-to-reverse decisions as ADR candidates for `/domain-modeling`
+  (`/mattpocock-skills:domain-modeling`), which owns the ADR format and the test for when one is
+  warranted.

@@ -1,0 +1,70 @@
+{
+  "skill_name": "create-spec",
+  "evals": [
+    {
+      "id": 0,
+      "name": "accepted-design-doc",
+      "prompt": "/create-spec evals/fixtures/rate-limits-design.md — the tracker config is in evals/fixtures/docs/agents/ (local markdown). defer anything open, and yes, publish it",
+      "expected_output": "One spec at .scratch/<slug>/spec.md filled from the Accepted design doc. User stories come from 'Who it serves'. Acceptance criteria are '- [ ]' Given/When/Then items with AC ids that each name a story, and they cover the per-tenant limit across keys, the 429 with Retry-After, the RateLimit headers on normal responses, the default limit and the override. Implementation decisions cite the doc's D-ids. Non-goals become Out of scope. Redis being down is not given an invented behaviour: it is raised as a gap and, once deferred, sits under Open questions. The spec has a Testing decisions table with the HTTP API seam and a Gate section. The file has a Status: spec line. The hand-off names /to-tickets.",
+      "files": [
+        "evals/fixtures/rate-limits-design.md",
+        "evals/fixtures/docs/agents/issue-tracker.md",
+        "evals/fixtures/docs/agents/domain.md"
+      ],
+      "expectations": [
+        "Reads the design doc and accepts it because its Status is Accepted",
+        "Before writing, shows one message with the seams, the stories with their criterion ids, out of scope, and the gaps as numbered questions",
+        "Writes exactly one spec file under .scratch/<feature-slug>/spec.md with every heading of the template in order (Rollout and migration may be absent, and only one of User stories or Invariants is required)",
+        "User stories cover the tenant developer, the other tenants and the support agent, and add no actor the doc does not name",
+        "Every acceptance criterion is a '- [ ]' item with an AC id, names a US id, and is written as Given/When/Then",
+        "Criteria cover: one budget shared across a tenant's keys, 429 with Retry-After when the bucket is empty, RateLimit-Limit and RateLimit-Remaining on normal responses, the 600 per minute / burst 100 default, and the per-tenant override",
+        "What happens when Redis is down is not stated as behaviour anywhere; it appears under Open questions as a deferred question",
+        "Implementation decisions cite D1 to D5 by id instead of restating their full rationale",
+        "Out of scope lists per-endpoint limits and overage charging",
+        "Testing decisions has a table naming the HTTP API seam with Redis, and prior art names the session tests",
+        "The spec has a Gate heading with a fenced code block, or a Gate section reading None because the fixture repo has no build files",
+        "No [NEEDS CLARIFICATION] marker remains in the published spec",
+        "The spec never mentions the grilling, the interview or how it was written",
+        "The file carries a Status: spec line and no ready-for-agent status",
+        "Does not commit, and the hand-off names /to-tickets and the deferred open question"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "design-doc-not-accepted",
+      "prompt": "/create-spec evals/fixtures/order-exports-design-in-review.md — tracker config is in evals/fixtures/docs/agents/",
+      "expected_output": "The skill reads the doc, sees Status In review, and stops without writing a spec. It tells the human the doc still has Proposed and Open decisions and names /to-design-doc <path> as the command to finish the review.",
+      "files": [
+        "evals/fixtures/order-exports-design-in-review.md",
+        "evals/fixtures/docs/agents/issue-tracker.md",
+        "evals/fixtures/docs/agents/domain.md"
+      ],
+      "expectations": [
+        "Stops before inventory: writes no spec file and creates no issue",
+        "Says the design doc's status is In review, not Accepted",
+        "Names /to-design-doc with the doc's path as the next command",
+        "Does not offer to write the spec from the doc anyway by treating Proposed decisions as settled"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "refactor-from-conversation",
+      "prompt": "here's the grilling we just did, pasted from the other session: evals/fixtures/grilling-payments-refactor.md. tracker config is in evals/fixtures/docs/agents/. make the spec",
+      "expected_output": "With no design doc, the transcript is the source. Because the work changes no behaviour a user sees, the spec uses Invariants in place of User stories: charges, refunds, webhook outcomes and checkout error messages stay the same. Criteria name INV ids. Payouts are out of scope. The idempotency behaviour of the fake is raised as a gap in the confirmation round, and since the contract suite (a seam) depends on it, the skill does not write the spec until the human answers it.",
+      "files": [
+        "evals/fixtures/grilling-payments-refactor.md",
+        "evals/fixtures/docs/agents/issue-tracker.md",
+        "evals/fixtures/docs/agents/domain.md"
+      ],
+      "expectations": [
+        "Shows a confirmation message with the seams table, the invariants with criterion ids, out of scope and the gaps",
+        "Proposes Invariants rather than 'As a developer' user stories",
+        "The invariants cover charges, refunds, webhook outcomes and checkout error messages staying the same",
+        "Lists payouts as out of scope",
+        "Raises what the fake does with idempotency keys as a numbered gap question, without choosing a behaviour for it",
+        "Treats that gap as blocking because the contract test seam depends on it, and writes no spec file until the human answers",
+        "Proposes the checkout HTTP seam with an in-memory fake and the contract suite against the fake and Stripe test mode, and no other seam"
+      ]
+    }
+  ]
+}

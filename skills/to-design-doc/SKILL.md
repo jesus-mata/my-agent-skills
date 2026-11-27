@@ -1,6 +1,6 @@
 ---
 name: to-design-doc
-description: Turns the grilling in the current conversation into a design doc that reviewers can weigh in on, then folds their feedback in until it is Accepted and ready for /to-spec.
+description: Turns the grilling in the current conversation into a design doc that reviewers can weigh in on, then folds their feedback in until it is Accepted and ready for /create-spec.
 argument-hint: "[design-doc.md | context-file...]"
 disable-model-invocation: true
 ---
@@ -9,7 +9,7 @@ disable-model-invocation: true
 
 A design doc is the **proposal** between a grilling and a spec. It shows reviewers the design,
 names the decisions that are theirs to weigh in on, and once Accepted it is the only thing the
-`/to-spec` session reads. This skill **synthesizes**: every statement in the doc traces to
+`/create-spec` session reads. This skill **synthesizes**: every statement in the doc traces to
 something the human decided, a context file, or the codebase. What has no source is a **gap**,
 and a gap is written down as a gap.
 
