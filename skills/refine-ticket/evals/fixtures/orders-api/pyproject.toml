@@ -1,0 +1,14 @@
+[project]
+name = "orders-api"
+version = "0.1.0"
+requires-python = ">=3.12"
+dependencies = ["fastapi", "sqlalchemy[asyncio]", "asyncpg", "redis", "pydantic-settings", "alembic"]
+
+[dependency-groups]
+dev = ["pytest", "pytest-asyncio", "httpx", "ruff"]
+
+[tool.pytest.ini_options]
+asyncio_mode = "auto"
+asyncio_default_fixture_loop_scope = "session"
+asyncio_default_test_loop_scope = "session"
+pythonpath = ["."]

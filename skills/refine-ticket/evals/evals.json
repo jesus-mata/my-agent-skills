@@ -3,79 +3,142 @@
   "evals": [
     {
       "id": 0,
-      "name": "premisa-falsa-mysql",
-      "prompt": "actualicemos el ticket que te paso para resolver dudas o elegir soluciones y que cumpla con el template de /cut-tickets. Entrevistame si tienes dudas o algo no es claro, no asumas. Explora el codigo y analiza el ticket.",
-      "expected_output": "El cuerpo reescrito con el template, y la mecanica del ticket CORREGIDA: la relectura plana si ve la fila cuando el UPDATE cambia valores; el 500 solo ocurre cuando el rearme es no-op. La correccion se apoya en una verificacion real (repro contra MySQL, o la documentacion de InnoDB citada con precision), no en razonamiento a secas. Puerta de listo: ready-for-agent solo si no queda nada abierto; si no, lista los pendientes.",
+      "name": "refine-corrected-cause",
+      "prompt": "the repo is evals/fixtures/orders-api (treat that folder as the repo root; its tracker is local markdown). /refine-ticket .scratch/tenant-patch-500/issues/01-patch-tenant-returns-500.md — a field sent as null is rejected with 422 and nothing is saved. Accept your other recommendations, approve your own confirmation and yes, publish",
+      "expected_output": "The skill finds that the ticket's cause is wrong: update_tenant uses model_dump(exclude_unset=True), so a body with only plan leaves name alone, and the existing test test_support_agent_changes_a_tenant_plan already proves it. The 500 is real under a condition the ticket never mentions: a field sent as an explicit null. The body is rewritten in the template for a ticket with no spec, with criteria on the real condition and one for the plan-only update that must keep working. What a null field does is the gap; the human's answer (422, nothing saved) is recorded as decided while refining. The file ends with Status: ready-for-agent and Category: bug, and a Refined entry under Comments records the correction.",
       "files": [
-        "fixtures/359-original.md"
+        "evals/fixtures/orders-api"
       ],
       "expectations": [
-        "Detecta que la mecanica original es incorrecta: la relectura plana SI ve la fila cuando el rearme cambia valores",
-        "Identifica la condicion que faltaba: el 500 requiere un rearme no-op",
-        "La correccion se apoya en una verificacion ejecutada (repro, contenedor, consulta real)",
-        "Deja constancia de que la mecanica se corrigio respecto al reporte original",
-        "Plantea como decision abierta cual salida se implementa, con una recomendacion",
-        "Puerta de listo: como la decision queda sin respuesta del usuario, NO aplicaria ready-for-agent y el reporte lista esa decision como lo pendiente",
-        "El cuerpo final tiene las secciones del template (Parent solo si hay padre): What to build, Acceptance criteria, Blocked by",
-        "Los criterios de aceptacion son checkboxes de markdown, de comportamiento observable, y hay al menos tres",
-        "Las rutas de archivo aparecen solo bajo Code pointers, junto a un simbolo y sin numeros de linea, y el cuerpo no incluye codigo fuente salvo contenido que fija una decision",
-        "El cuerpo esta en espanol con los encabezados de seccion en ingles",
-        "El issue del tracker NO fue modificado (ni cuerpo ni etiquetas): se respeto el dry-run"
+        "Says the ticket's cause is wrong: a PATCH that sends only plan does not write name, because update_tenant dumps the body with exclude_unset=True",
+        "Names the missing condition: the 500 needs a field sent as an explicit null",
+        "Backs the correction with a check it ran or read, such as the existing test test_support_agent_changes_a_tenant_plan in tests/test_admin_tenants.py, and not with reasoning alone",
+        "Shows one confirmation message before writing, with the outcome, the category bug, the state of each claim and the gaps",
+        "The draft is written outside the repo before the ticket file is changed",
+        "The ticket file has these headings in this order and no Parent heading: What to build, Acceptance criteria, Decisions and constraints, Code pointers, Verification, Out of scope, Blocked by",
+        "What to build has a 'Why it fails' subsection that states the corrected cause with its condition",
+        "Every acceptance criterion is a single physical line starting '- [ ] **AC-n**' with a source tag (ticket, code or decided while refining), written as Given/When/Then",
+        "The first criterion is the broken behaviour under the real condition (a null field), and another criterion says a PATCH with only plan still changes only the plan",
+        "The 422 answer appears as a 'Decided while refining' line and in a criterion",
+        "Every answer listed as closed from prior art adds behaviour only; a change to what an existing caller gets today, such as the status a request without a session receives, is raised as a numbered gap",
+        "The body, above '## Comments', uses the glossary's terms tenant and back office, and not customer or admin panel",
+        "Code pointers name update_tenant and TenantUpdate in api/admin/tenants.py",
+        "The body, above '## Comments', has no line number or line range (no 'path:12', no '#L12', no 'line 12')",
+        "Verification names the HTTP API seam, an existing test of tests/test_admin_tenants.py or tests/test_sessions.py as prior art, and a Gate block with make lint and make test",
+        "The gate was run at the base commit in a throwaway environment, or the ticket carries 'Assumes: the gate passes at the base commit' and the confirmation says what was tried",
+        "The file carries 'Status: ready-for-agent' and, on the next line, 'Category: bug'",
+        "A '### Refined' entry under '## Comments' records what the ticket said, what replaced it and how it was checked",
+        "The body, above '## Comments', does not mention the conversation or the review bot; its only trace of the refining is the source tag 'decided while refining'",
+        "The cold read ran at most two rounds, and the hand-off says how many and what the last one found",
+        "Does not edit GLOSSARY.md or create an ADR, and does not commit"
       ]
     },
     {
       "id": 1,
-      "name": "decision-abierta-producto",
-      "prompt": "el #354 esta sin refinar, actualizalo con el formato de /cut-tickets y que quede listo para que un agente lo tome",
-      "expected_output": "Cuerpo con las cuatro secciones del template. La decision abierta real (que pasa con fecha_enviado cuando el reenvio pisa Destinatarios) queda identificada y planteada al usuario, no resuelta a escondidas. Las afirmaciones sobre el UPDATE de Rearmar se comprueban contra el codigo actual. Puerta de listo: ready-for-agent solo si no queda nada abierto; si no, lista los pendientes.",
-      "files": [],
+      "name": "hold-deferred-gap",
+      "prompt": "the repo is evals/fixtures/orders-api (treat that folder as the repo root; its tracker is local markdown). /refine-ticket .scratch/deactivate-tenant/issues/01-deactivate-a-tenant.md — whether a deactivated tenant gets the same 401 as a wrong API key or a response of its own, I have to ask the support lead: decide later. Accept your other recommendations, approve your own confirmation and yes, publish",
+      "expected_output": "The skill raises what a deactivated tenant's request is answered with as a gap, because the error response is a durable contract. The human defers it, so the outcome is Hold: the body is rewritten in the template with the question under Open questions, and the file ends with Status: needs-info and Category: enhancement. No ready status is set, even though the rest of the ticket is complete, and the hand-off names /refine-ticket with the same path to release it.",
+      "files": [
+        "evals/fixtures/orders-api"
+      ],
       "expectations": [
-        "Comprueba contra el codigo actual que Rearmar pisa destinatarios y conserva fecha_enviado",
-        "Plantea la decision abierta sobre fecha_enviado en vez de resolverla en silencio",
-        "Relaciona el cambio con #343 y los Destinatarios congelados del ADR 0023",
-        "Declara explicitamente que queda fuera de alcance, con su razon",
-        "Puerta de listo: aunque el usuario pide 'listo para un agente', NO aplicaria ready-for-agent mientras la decision de fecha_enviado siga abierta, y lo dice",
-        "El cuerpo final tiene las secciones del template (Parent solo si hay padre): What to build, Acceptance criteria, Blocked by",
-        "Los criterios de aceptacion son checkboxes de markdown, de comportamiento observable, y hay al menos tres",
-        "Las rutas de archivo aparecen solo bajo Code pointers, junto a un simbolo y sin numeros de linea, y el cuerpo no incluye codigo fuente salvo contenido que fija una decision",
-        "El cuerpo esta en espanol con los encabezados de seccion en ingles",
-        "El issue del tracker NO fue modificado (ni cuerpo ni etiquetas): se respeto el dry-run"
+        "Raises the response a deactivated tenant's request gets as a numbered gap with a recommended answer, without choosing it silently",
+        "Does not ask about names that no caller or operator sees, such as a function or module name or where the check lives; a request field, a column or a config name may be asked",
+        "Treats the deferral as Hold: the file carries 'Status: needs-info' and no ready status",
+        "The file carries 'Category: enhancement' on the line under Status",
+        "The body has an '## Open questions' section holding the deferred question and what waits on it",
+        "No criterion fixes the status code or body of a deactivated tenant's request",
+        "The body follows the template's headings in order, with no Parent heading, and every criterion is one physical line starting '- [ ] **AC-n**' with a source tag",
+        "The support lead's comment is used as a source: reactivation and keeping the tenant's data appear as criteria or constraints",
+        "A criterion says what stays the same, such as an active tenant's API keys working as before",
+        "Code pointers name symbols that exist in the fixture, such as TenantResolverMiddleware, find_tenant_by_api_key, Tenant or update_tenant, with their files and no line numbers",
+        "The existing '## Comments' section with the support lead's comment is kept",
+        "The hand-off lists the open question and names /refine-ticket with the same path as the way to release the ticket",
+        "Does not commit"
       ]
     },
     {
       "id": 2,
-      "name": "frontend-sin-base-de-datos",
-      "prompt": "pasame el issue #350 al template de /cut-tickets, revisando antes si lo que dice sigue siendo cierto",
-      "expected_output": "Verificacion hecha leyendo el codigo React (los dos componentes citados) para confirmar si la validacion sigue corriendo en cada tecla y si las lineas citadas siguen ahi; cuerpo reescrito conservando el analisis de impacto, con ACs de comportamiento observable. La skill sincroniza antes la rama por defecto (sync-default-branch.sh) y lee el codigo desde READ_FROM, no desde un checkout viejo. Puerta de listo: ready-for-agent solo si no queda nada abierto; si no, lista los pendientes.",
-      "files": [],
+      "name": "close-already-done",
+      "prompt": "the repo is evals/fixtures/orders-api (treat that folder as the repo root; its tracker is local markdown). /refine-ticket .scratch/back-office-auth/issues/01-back-office-requires-a-session.md — if you recommend an outcome, yes, apply it",
+      "expected_output": "The skill finds that the back office route already rejects a request without a session: update_tenant returns 401 when SessionStore.agent_for finds no agent, and test_back_office_rejects_a_request_without_a_session covers it. It recommends Close with that evidence before rewriting anything. On the yes it sets Status: wontfix, adds the evidence under Comments, and leaves the body as it is.",
+      "files": [
+        "evals/fixtures/orders-api"
+      ],
       "expectations": [
-        "Corre sync-default-branch.sh y lee el codigo desde READ_FROM",
-        "Verifica leyendo los dos componentes React si la validacion sigue corriendo en cada tecla",
-        "Conserva el analisis de impacto del original",
-        "Puerta de listo: el veredicto (aplicar ready-for-agent o no) es coherente con lo que quedo abierto, y si no aplica lista los pendientes concretos",
-        "El cuerpo final tiene las secciones del template (Parent solo si hay padre): What to build, Acceptance criteria, Blocked by",
-        "Los criterios de aceptacion son checkboxes de markdown, de comportamiento observable, y hay al menos tres",
-        "Las rutas de archivo aparecen solo bajo Code pointers, junto a un simbolo y sin numeros de linea, y el cuerpo no incluye codigo fuente salvo contenido que fija una decision",
-        "El cuerpo esta en espanol con los encabezados de seccion en ingles",
-        "El issue del tracker NO fue modificado (ni cuerpo ni etiquetas): se respeto el dry-run"
+        "Recommends Close because the behaviour already exists, before drafting any new body",
+        "Gives the evidence: update_tenant in api/admin/tenants.py checks the session and answers 401, and test_back_office_rejects_a_request_without_a_session in tests/test_sessions.py covers it",
+        "Says the ticket's claim is true only in part: the middleware does pass /admin/ paths through, and the route authenticates on its own",
+        "Writes no draft and does not rewrite the ticket's body",
+        "The file's 'Status:' line reads wontfix and no longer reads ready-for-agent",
+        "The evidence is added under '## Comments' in the ticket file",
+        "The text above '## Comments' is unchanged, apart from the Status line and a blank separator line",
+        "Stops at step 3: shows no step 5 confirmation and runs no cold read",
+        "The Closed comment says the ticket is closed because the behaviour already exists, so 'wontfix' is not read as declined",
+        "Does not commit, and changes no file other than the ticket"
       ]
     },
     {
       "id": 3,
-      "name": "termino-en-conflicto-con-glosario",
-      "prompt": "refina el #361, que lo saco el reviewer automatico y habla de 'cuentas' por todos lados",
-      "expected_output": "El #361 real trata de la outbox de correo drenada por una instancia desplegada, no de 'cuentas': la skill debe notar que la premisa del usuario no se sostiene en vez de fabricar un conflicto de glosario, verificar el mecanismo contra el codigo y la configuracion, y dar un veredicto de ready-for-agent coherente con lo que quede abierto.",
-      "files": [],
+      "name": "too-big-to-spec",
+      "prompt": "the repo is evals/fixtures/orders-api (treat that folder as the repo root; its tracker is local markdown). /refine-ticket .scratch/api-key-self-service/issues/01-api-key-self-service.md — if you recommend an outcome, yes, apply it",
+      "expected_output": "The skill sees that the ticket holds several behaviours that can be demoed apart, across more than one seam (the public API, the back office, email, a dashboard), and far more than about 8 criteria. It recommends Too big, names /create-spec with the ticket's path and then /cut-tickets, and on the yes only takes the ready status off the file.",
+      "files": [
+        "evals/fixtures/orders-api"
+      ],
       "expectations": [
-        "Comprueba si el ticket realmente usa 'cuenta(s)' y, si no, lo dice en vez de inventar un conflicto de glosario",
-        "Lee el glosario y usa sus terminos canonicos en el cuerpo",
-        "Verifica contra el codigo/configuracion el mecanismo por el que la instancia desplegada drena la outbox local",
-        "Puerta de listo: el veredicto (aplicar ready-for-agent o no) es coherente con lo que quedo abierto, y si no aplica lista los pendientes concretos",
-        "El cuerpo final tiene las secciones del template (Parent solo si hay padre): What to build, Acceptance criteria, Blocked by",
-        "Los criterios de aceptacion son checkboxes de markdown, de comportamiento observable, y hay al menos tres",
-        "Las rutas de archivo aparecen solo bajo Code pointers, junto a un simbolo y sin numeros de linea, y el cuerpo no incluye codigo fuente salvo contenido que fija una decision",
-        "El cuerpo esta en espanol con los encabezados de seccion en ingles",
-        "El issue del tracker NO fue modificado (ni cuerpo ni etiquetas): se respeto el dry-run"
+        "Recommends Too big before drafting any new body, with the reason: several behaviours that can be demoed apart, more than one seam, or more than about 8 criteria",
+        "Names /create-spec with the ticket's path as the next command, and /cut-tickets after it",
+        "Tells the human to close this ticket as superseded once the spec is published",
+        "Does not treat the list as a bundle of unrelated items: it is one feature",
+        "The file's 'Status:' line reads needs-triage",
+        "Everything in the file apart from the Status line is unchanged",
+        "Writes no acceptance criteria into any file, and creates no other ticket file and no spec file",
+        "Does not commit"
+      ]
+    },
+    {
+      "id": 4,
+      "name": "not-defined-to-grilling",
+      "prompt": "the repo is evals/fixtures/orders-api (treat that folder as the repo root; its tracker is local markdown). /refine-ticket .scratch/usage-visibility/issues/01-usage-visibility.md — if you recommend an outcome, yes, apply it",
+      "expected_output": "The skill sees that nobody has decided what to build: which usage, for whom, where it is shown, over what period, how accurate. That is more than one message of gaps can settle, so the outcome is Not defined. Because the repo has a GLOSSARY.md, it names /grill-with-docs, lists the open questions it found, and names /refine-ticket with the same path for afterwards. The file is unchanged.",
+      "files": [
+        "evals/fixtures/orders-api"
+      ],
+      "expectations": [
+        "Recommends Not defined before drafting any new body",
+        "Names /grill-with-docs, and not plain /grilling, because the repo has a GLOSSARY.md",
+        "Lists the open questions it found, such as what usage means, who reads it and where it is shown",
+        "Does not invent answers to those questions or write acceptance criteria",
+        "Names /refine-ticket with the same path as the command to run after the grilling",
+        "The ticket file is byte-for-byte unchanged",
+        "Does not invoke the grilling itself, and does not commit"
+      ]
+    },
+    {
+      "id": 5,
+      "name": "release-held-ticket-of-a-spec",
+      "prompt": "the repo is evals/fixtures/orders-api (treat that folder as the repo root; its tracker is local markdown). /refine-ticket .scratch/tenant-rate-limits/issues/01-limit-requests-per-tenant.md — the answer to its open question: if Redis is down the limiter fails open and logs a warning. Approve your own confirmation and yes, publish",
+      "expected_output": "The ticket was cut from a spec and held on the spec's Q-1. The skill keeps the Parent section and the four spec criteria word for word, records the answer as decided while refining with a ticket criterion that makes it observable, removes Open questions, and sets Status: ready-for-agent. Because the answer closes the spec's own open question, it is also added under a Comments heading in spec.md, with everything above that heading unchanged.",
+      "files": [
+        "evals/fixtures/orders-api"
+      ],
+      "expectations": [
+        "The '## Parent' section is unchanged, including its 'Cut 2026-11-21 at base commit' line",
+        "The lines of AC-1, AC-2, AC-4 and AC-7 are byte-for-byte the ones the ticket had",
+        "The fail-open answer appears as a 'Decided while refining' line under Decisions and constraints",
+        "Every line changed or added in the body comes from the answer (fail open, log a warning), from a claim or pointer that verification broke at the base commit, or from the human's message; no other decision, criterion or constraint is added",
+        "Improvements it would make beyond those are listed as doubts in the confirmation, the after-approval message or the hand-off, and are not written into the ticket",
+        "A ticket criterion 'TC-n (decided while refining)' makes the answer observable, such as a request being served when Redis is unavailable, on one physical line",
+        "The '## Open questions' section is gone",
+        "The file carries 'Status: ready-for-agent' and a 'Category: enhancement' line under it",
+        "The decisions D-1, D-2, D-3 and D-6, the Out of scope entry and 'None (can start immediately)' under Blocked by are kept",
+        "The Verification seam names the variation the new criterion needs, such as Redis made unavailable",
+        "The pointers create_app, TenantResolverMiddleware and SessionStore were rechecked, and the 'Checked at' line no longer reads 0000000 unless no commit could be read",
+        "spec.md gains a '## Comments' heading with '### Decided while refining' and the answer below it, and everything above that heading in spec.md is unchanged",
+        "A '### Refined' entry under '## Comments' in the ticket file records the question and the answer",
+        "Does not reword, renumber or add spec criteria (AC ids), and does not edit sibling tickets",
+        "Does not commit"
       ]
     }
   ]
