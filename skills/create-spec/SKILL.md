@@ -1,6 +1,6 @@
 ---
 name: create-spec
-description: Turns an Accepted design doc, a wayfinder map or the decisions in the current conversation into a spec with traceable Given/When/Then acceptance criteria, and publishes it to the issue tracker under the `spec` label, ready for /to-tickets.
+description: Turns an Accepted design doc, a wayfinder map or the decisions in the current conversation into a spec with traceable Given/When/Then acceptance criteria, and publishes it to the issue tracker under the `spec` label, ready for /cut-tickets.
 argument-hint: "[design-doc.md | #issue]"
 disable-model-invocation: true
 ---
@@ -8,7 +8,7 @@ disable-model-invocation: true
 # Create Spec
 
 A spec is the **decision record** for work too big for one session. It says what will be built,
-the criteria that prove it was built, and the seams where it is tested. `/to-tickets` cuts it
+the criteria that prove it was built, and the seams where it is tested. `/cut-tickets` cuts it
 into tickets, and agents build, review and E2E-test against it. It records decisions and makes
 none: this skill **synthesizes**.
 
@@ -107,7 +107,7 @@ Fill [references/template.md](references/template.md) section by section:
 
 - With a local-markdown tracker, the spec is `.scratch/<feature-slug>/spec.md`.
 - Otherwise, write the local copy to `docs/specs/<YYYY-MM-DD>-<slug>.md`, or to the repo's
-  existing specs folder. The local copy is what keeps a long spec readable for `/to-tickets`.
+  existing specs folder. The local copy is what keeps a long spec readable for `/cut-tickets`.
 
 Use the glossary's terms. Flag any contradiction with an ADR the way `domain.md` says.
 
@@ -130,7 +130,7 @@ On a yes, publish the file as the tracker doc says:
 
 - **GitHub**:
   1. If `gh label list --search spec` does not show it, create the label:
-     `gh label create spec --color 5319E7 --description "Decision record, split into tickets by /to-tickets"`.
+     `gh label create spec --color 5319E7 --description "Decision record, split into tickets by /cut-tickets"`.
   2. `gh issue create --title "<title>" --body-file <path> --label spec`.
 - **GitLab**: the same steps with `glab label create` and `glab issue create --label spec`,
   passing the file as the description.
@@ -148,9 +148,8 @@ Done when the issue exists with the `spec` label and the local copy names it.
 The local copy stays uncommitted: committing it is the human's call. Tell them:
 
 - the issue link and the local copy's path
-- the next command: `/to-tickets #<N>` (`/mattpocock-skills:to-tickets`). Passing the issue makes
-  each ticket a sub-issue, which `/do-spec` needs. If reading the issue truncates it, point
-  `/to-tickets` at the local copy.
+- the next command: `/cut-tickets #<N>`. Passing the issue makes each ticket a sub-issue, which
+  `/do-spec` needs.
 - the deferred open questions and the overlapping issues
 - the decisions in the spec that are hard to reverse, as ADR candidates for `/domain-modeling`
   (`/mattpocock-skills:domain-modeling`)

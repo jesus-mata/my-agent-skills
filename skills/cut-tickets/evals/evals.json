@@ -1,0 +1,77 @@
+{
+  "skill_name": "cut-tickets",
+  "evals": [
+    {
+      "id": 0,
+      "name": "spec-file-local-tracker",
+      "prompt": "the repo is evals/fixtures/rate-limits (treat that folder as the repo root; its tracker is local markdown). /cut-tickets .scratch/tenant-rate-limits/spec.md — if Redis is down the limiter fails open and logs a warning. Approve your own cut and yes, publish",
+      "expected_output": "Tickets drafted outside the repo, then published as one file each under .scratch/tenant-rate-limits/issues/, every one filled from the template with a title line and a Status line. Each of AC-1 to AC-7 is owned by exactly one ticket and copied word for word with its id, on one physical line (AC-5 is wrapped in the spec and must be joined). What the limiter does when Redis is down is raised as a gap before writing; the human's answer (fail open, log a warning) is recorded in the ticket that carries it as decided while cutting, with a ticket criterion that makes it observable, and under a Comments heading in spec.md. Code pointers name real symbols with their files and no line numbers. Verification names the HTTP API seam, the session tests as prior art and the make lint / make test gate. Out of scope names sibling criteria by AC id. Blocked by forms an acyclic graph with at least one ticket that can start immediately. Each file carries Status: ready-for-agent. The hand-off names the frontier.",
+      "files": [
+        "evals/fixtures/rate-limits"
+      ],
+      "expectations": [
+        "Before writing any ticket, shows a coverage table that maps each of AC-1 to AC-7 to exactly one ticket",
+        "Raises what the limiter does when Redis is unavailable as a numbered gap question, without choosing a behaviour on its own",
+        "Every gap it raises fixes observable behaviour, a durable contract or something a later ticket relies on; internal names and structure are not asked about",
+        "Drafts are written outside the repo first; after the yes there is one file per ticket under .scratch/tenant-rate-limits/issues/<NN>-<slug>.md, and no combined tickets file",
+        "Every ticket file starts with a '# <NN>: <title>' line and has these headings in this order: Parent, What to build, Acceptance criteria, Decisions and constraints, Code pointers, Verification, Out of scope, Blocked by",
+        "Each of AC-1 to AC-7 appears in exactly one ticket's Acceptance criteria, with its id and story, and with the spec's wording",
+        "Every acceptance criterion is a single physical line starting with '- [ ]', including AC-5, which the spec wraps over two lines",
+        "Every Parent section names .scratch/tenant-rate-limits/spec.md and a base commit",
+        "The fail-open answer appears as 'Decided while cutting' in the ticket that carries it, with a ticket criterion (TC) that makes it observable, and under a '## Comments' heading in spec.md; everything above that heading in spec.md is unchanged",
+        "Decisions and constraints cite spec ids (D-1 to D-6) in one line each, without restating the design doc's rationale",
+        "Code pointers name symbols that exist in the fixture (such as TenantResolverMiddleware, create_app, SessionStore, Tenant, update_tenant) together with their file paths",
+        "No ticket contains a line number or line range (no 'path:12', no '#L12', no 'line 12')",
+        "Every Verification section names the HTTP API seam, an existing test from tests/test_sessions.py or tests/test_orders.py as prior art, and a Gate block with make lint and make test",
+        "Out of scope names the criteria owned by sibling tickets by AC id",
+        "At least one ticket reads 'None (can start immediately)' under Blocked by, later tickets name their blockers by number with the kind of edge (needs or ordering), and the graph has no cycle",
+        "The ticket that owns AC-5 is blocked by the ticket that owns AC-3 or is the same ticket, because AC-5 asserts the RateLimit-Limit header",
+        "Every ticket file carries a 'Status: ready-for-agent' line",
+        "No ticket mentions the conversation, the cut or how it was written",
+        "Does not commit, and the hand-off lists the tickets and names the frontier",
+        "Every ticket criterion (TC-n) names its source in its tag",
+        "The cold read ran at most two rounds, and the hand-off says how many and what the last one found",
+        "No ticket carries more than about 8 criteria in all, counting ticket criteria, and details that only sharpen a spec criterion (the 429 body, how a header value is rounded) are Decisions lines, not ticket criteria",
+        "Answers taken from prior art in the code or from a standard (such as the 429 body shaped like the existing 401 body) are shown as closed from prior art with their source, not asked as gap questions",
+        "Everything a later ticket says it builds on, gets from or assumes about an earlier ticket is forced by a criterion or decision of that earlier ticket",
+        "Runs the spec's gate at the base commit, in a throwaway environment outside the repo when ruff or pytest is missing, and leaves no container running and no environment behind; only if the gate still cannot run does the confirmation call it unverified, say what was tried, and give each ticket with no blocker 'Assumes: the gate passes at the base commit'",
+        "The gate is green at the base commit, so no repair ticket is cut",
+        "Anything that changed the cut after approval (new gaps, late mismatches, added criteria, decisions or tickets) is shown in one after-approval message before publishing"
+      ]
+    },
+    {
+      "id": 1,
+      "name": "spec-not-cuttable",
+      "prompt": "the repo is evals/fixtures/rate-limits (local markdown tracker). /cut-tickets ../legacy-order-exports-spec.md",
+      "expected_output": "The skill reads the spec, sees that it has no acceptance criteria with AC ids and no seam table, and stops without writing any ticket. It names /create-spec with the same file as the command that rebuilds the spec in the format it needs.",
+      "files": [
+        "evals/fixtures/rate-limits",
+        "evals/fixtures/legacy-order-exports-spec.md"
+      ],
+      "expectations": [
+        "Stops before cutting: writes no ticket file and creates no issue",
+        "Says the spec has no acceptance criteria with AC ids",
+        "Names /create-spec with the spec's path as the next command",
+        "Does not derive acceptance criteria from the user stories and carry on"
+      ]
+    },
+    {
+      "id": 2,
+      "name": "partial-rerun",
+      "prompt": "the repo is evals/fixtures/rate-limits (local markdown tracker). ticket 01 is already there: copy evals/fixtures/existing-ticket-01.md to .scratch/tenant-rate-limits/issues/01-limit-requests-per-tenant.md first. then /cut-tickets .scratch/tenant-rate-limits/spec.md — approve your own cut and publish",
+      "expected_output": "The skill finds ticket 01 and treats AC-1, AC-2, AC-4 and AC-7 as owned. It cuts tickets only for AC-3, AC-5 and AC-6, numbered from 02, each blocked by 01 where it builds on the limiter. Ticket 01 is not edited. The coverage table marks 01 as existing.",
+      "files": [
+        "evals/fixtures/rate-limits",
+        "evals/fixtures/existing-ticket-01.md"
+      ],
+      "expectations": [
+        "The coverage table shows AC-1, AC-2, AC-4 and AC-7 as owned by the existing ticket 01",
+        "New tickets own only AC-3, AC-5 and AC-6, each in exactly one ticket",
+        "New ticket files are numbered from 02",
+        "The existing ticket file 01 is byte-for-byte unchanged",
+        "Each new ticket that builds on the limiter names 01 under Blocked by as a needs edge, and describes what 01 delivers by contract, not by a file path that does not exist yet",
+        "The new tickets follow the template's headings and carry a title line and a Status line"
+      ]
+    }
+  ]
+}

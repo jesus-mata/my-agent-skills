@@ -1,9 +1,9 @@
 # Spec template
 
 Copy everything below the line into the spec and replace every `<...>`. Keep the headings in this
-order: `/to-tickets`, reviewers and E2E agents all find things by heading.
+order: `/cut-tickets`, reviewers and E2E agents all find things by heading.
 
-The spec has three readers: `/to-tickets`, which cuts it into tickets; the agents that build and
+The spec has three readers: `/cut-tickets`, which cuts it into tickets; the agents that build and
 review each ticket; and the E2E run that checks the whole spec. None of them was in the
 conversation, so:
 

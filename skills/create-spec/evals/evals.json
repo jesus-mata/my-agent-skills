@@ -5,7 +5,7 @@
       "id": 0,
       "name": "accepted-design-doc",
       "prompt": "/create-spec evals/fixtures/rate-limits-design.md — the tracker config is in evals/fixtures/docs/agents/ (local markdown). defer anything open, and yes, publish it",
-      "expected_output": "One spec at .scratch/<slug>/spec.md filled from the Accepted design doc. User stories come from 'Who it serves'. Acceptance criteria are '- [ ]' Given/When/Then items with AC ids that each name a story, and they cover the per-tenant limit across keys, the 429 with Retry-After, the RateLimit headers on normal responses, the default limit and the override. Implementation decisions cite the doc's D-ids. Non-goals become Out of scope. Redis being down is not given an invented behaviour: it is raised as a gap and, once deferred, sits under Open questions. The spec has a Testing decisions table with the HTTP API seam and a Gate section. The file has a Status: spec line. The hand-off names /to-tickets.",
+      "expected_output": "One spec at .scratch/<slug>/spec.md filled from the Accepted design doc. User stories come from 'Who it serves'. Acceptance criteria are '- [ ]' Given/When/Then items with AC ids that each name a story, and they cover the per-tenant limit across keys, the 429 with Retry-After, the RateLimit headers on normal responses, the default limit and the override. Implementation decisions cite the doc's D-ids. Non-goals become Out of scope. Redis being down is not given an invented behaviour: it is raised as a gap and, once deferred, sits under Open questions. The spec has a Testing decisions table with the HTTP API seam and a Gate section. The file has a Status: spec line. The hand-off names /cut-tickets.",
       "files": [
         "evals/fixtures/rate-limits-design.md",
         "evals/fixtures/docs/agents/issue-tracker.md",
@@ -26,7 +26,7 @@
         "No [NEEDS CLARIFICATION] marker remains in the published spec",
         "The spec never mentions the grilling, the interview or how it was written",
         "The file carries a Status: spec line and no ready-for-agent status",
-        "Does not commit, and the hand-off names /to-tickets and the deferred open question"
+        "Does not commit, and the hand-off names /cut-tickets and the deferred open question"
       ]
     },
     {

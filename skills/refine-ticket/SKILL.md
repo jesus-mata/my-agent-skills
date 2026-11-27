@@ -1,6 +1,6 @@
 ---
 name: refine-ticket
-description: Rewrites an existing ticket in place so it matches the /to-tickets format, after syncing the default branch and falsifying the ticket's technical claims against the latest code, sharpens its domain language with /domain-modeling, and labels it ready-for-agent once nothing is left open. Use whenever the user wants to update, refine, clean up, reformat or "fix" a ticket or issue, wants the open questions in a ticket resolved, mentions /to-tickets or the ticket template, or just hands over a ticket number and says it needs work — even when they never name the format. Also use when a ticket came out of an autonomous code review and needs to be made implementable.
+description: Rewrites an existing ticket in place so it matches the /cut-tickets format, after syncing the default branch and falsifying the ticket's technical claims against the latest code, sharpens its domain language with /domain-modeling, and labels it ready-for-agent once nothing is left open. Use whenever the user wants to update, refine, clean up, reformat or "fix" a ticket or issue, wants the open questions in a ticket resolved, mentions /cut-tickets or the ticket template, or just hands over a ticket number and says it needs work — even when they never name the format. Also use when a ticket came out of an autonomous code review and needs to be made implementable.
 disable-model-invocation: true
 ---
 
@@ -98,9 +98,10 @@ Nothing genuinely open → skip the interview. An answer of "decide later" leave
 ## 7. Rewrite
 
 Read [references/template.md](references/template.md) first — the template and its traps. The body
-names behaviour and concepts, never file paths or code (the template has the one exception). Analysis
-(impact, why it matters) goes as subsections of _What to build_; provenance ("found in the review of
-#N") goes in a short trailer. Keep what was already right, including a title that still fits — gratuitous
+states behaviour and decisions. Code appears only as pointers, a symbol with its file and never a line
+number, and each one is a claim you verified in phase 4 (the template has the one exception for
+snippets). Analysis (impact, why it matters) goes as subsections of _What to build_; provenance ("found
+in the review of #N") goes in a short trailer. Keep what was already right, including a title that still fits — gratuitous
 rewrites hide your real changes from the reviewer.
 
 ## 8. Publish in place, verify, label
