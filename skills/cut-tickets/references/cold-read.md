@@ -36,7 +36,8 @@ Without sub-agents, do the read yourself, one ticket at a time, with the spec cl
   take them to the human in one message, with your recommended answers and with every criterion
   or decision you have added since they approved the cut.
 - **It is the builder's choice** → leave the ticket as it is. When the reader could not tell,
-  say in the ticket that the choice is free.
+  name the choice on the ticket's `Free` line, after checking that neither answer breaks a
+  criterion of a later ticket.
 - **A criterion that no test at the seam can prove**, under (c) → make it observable, by naming a
   variation of the seam (a dependency made unavailable, a lower configured value) or rewording
   its "then". If it still cannot be tested, move it to a `By reading` line under Verification,

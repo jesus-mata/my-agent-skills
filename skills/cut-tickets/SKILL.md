@@ -74,10 +74,12 @@ For each uncovered criterion, find:
 - anything that only a **human** can supply: a secret, an account, a setting in an external
   console, a judgement by eye
 
-Then test the spec's own claims about the code. Run its gate at the base commit, if the tools are
-installed. Check that each seam it calls existing can already exercise a criterion, and that the
-prior art it names is there. A red gate, a seam that is not there yet or missing prior art is a
-**mismatch**: it goes to the human in step 4, with the slice that would repair it.
+Then test the spec's own claims about the code. Run its gate at the base commit. Check that each
+seam it calls existing can already exercise a criterion, and that the prior art it names is
+there. A red gate, a seam that is not there yet or missing prior art is a **mismatch**: it goes
+to the human in step 4, with the slice that would repair it. A gate you cannot run here is
+**unverified**: say so in step 4, and give each ticket with no blocker the line
+`Assumes: the gate passes at the base commit`.
 
 Done when each uncovered criterion has its seam, at least one symbol to change with its file, and
 either prior art or the note "first of its kind here", and every mismatch is written down.
@@ -86,17 +88,20 @@ either prior art or the note "first of its kind here", and every mismatch is wri
 
 - **Vertical.** A slice crosses every layer its behaviour needs (schema, API, UI, tests) and can
   be demoed or verified on its own.
-- **Story-sized.** A slice usually owns 2 to 5 criteria observed at one seam, and its change
-  lands in a few places. Split a slice that spans two seams, holds two behaviours that can be
+- **Story-sized.** A slice usually owns 2 to 5 spec criteria observed at one seam, and its
+  change lands in a few places. Ticket criteria count towards its size: past about 8 criteria
+  in all, split it. Also split a slice that spans two seams, holds two behaviours that can be
   demoed apart, or scatters edits across many unrelated places: a scattered change fails more
   often than a larger one in one place. Merge a slice that cannot be demoed alone into the one
-  that makes it observable. When both a split and a merge are defensible, take fewer tickets:
-  each one costs a full build, review and merge.
+  that makes it observable. When a split and a merge are both defensible and both fit the size,
+  take fewer tickets: each one costs a full build, review and merge.
 - **One owner per criterion.** Every uncovered spec criterion goes to exactly one slice.
 - **Ticket criteria**, `TC-n`, cover behaviour that a ticket must deliver and no spec criterion
-  states. Any ticket may carry them next to its spec criteria. Each one names its source: a
+  exercises. Any ticket may carry them next to its spec criteria. Each one names its source: a
   decision or constraint of the spec with an observable effect, a gap the human answered, the
   behaviour a prefactor must preserve, or the contract a slice leaves for the tickets after it.
+  A detail that only sharpens a spec criterion the ticket owns, such as how a header value is
+  rounded, is a line under Decisions and constraints, tested with that criterion.
 - **Prefactor.** A prefactor gets its own ticket when more than one slice needs it, or when it
   repairs a mismatch from step 2. Otherwise it is part of the slice it serves. For a wide
   mechanical change (a rename or retype that breaks call sites everywhere), follow
@@ -105,15 +110,18 @@ either prior art or the note "first of its kind here", and every mismatch is wri
   until the blocker is merged. An **ordering** edge: both tickets edit the same shared surface
   and would collide when merged in parallel. For a shared surface, first try to lay it in one
   earlier slice that both need. Use an ordering edge when that is not possible, and put first
-  the ticket whose result the other's criteria mention. Every other pair stays parallel.
+  the ticket whose result the other's criteria mention. A shared surface orders tickets; it is
+  no reason to merge them past the size rule. Every other pair stays parallel.
 - **Human slices.** Put what only a human can do in its own ticket, as small as it can be, with a
   needs edge from each ticket that waits on it.
 - **Gaps.** A slice needs something that no source decides. It is a gap when two answers give
   different observable behaviour, when it fixes a durable contract (a response body, a header
   format, an error code, a column or config name), or when a later ticket relies on it. Write it
   as a question with your recommended answer. One of the spec's open questions that a slice runs
-  into is a gap too. Everything else, such as internal names and structure, is the builder's
-  choice and stays out of the ticket.
+  into is a gap too. When the code's prior art or a standard the spec already follows points to
+  one answer, such as an error body shaped like the existing ones, take that answer and cite it
+  as the source: it is **closed from prior art**, shown to the human in step 4 and not asked.
+  Everything else, such as internal names and structure, is the builder's choice.
 
 Done when every uncovered criterion has exactly one owner, every slice has at least one criterion
 and can be demoed alone, and the graph of new and existing tickets has no cycle.
@@ -126,9 +134,10 @@ Show the human, in one message:
 2. the slices in dependency order: title, agent or human, the criteria it owns, its blockers with
    the kind of each edge, and the behaviour it makes work
 3. every gap as a numbered question with your recommended answer, starting with any they already
-   answered in this session
+   answered in this session, then the answers you closed from prior art, each with its source,
+   for them to overrule
 4. every mismatch from step 2, with the slice that repairs it, or `/create-spec` when the spec
-   itself needs to change
+   itself needs to change, and whether the gate is unverified
 5. your own doubts: a slice you would split or merge, an ordering edge that costs parallelism
 
 Ask them to correct the cut and answer the gaps. Recut and show it again until they approve.
@@ -142,7 +151,9 @@ Done when the human has approved the slices and every gap is answered or deferre
 
 Write one draft per ticket with [references/template.md](references/template.md), in
 `~/.cache/cut-tickets/<repo>-<spec>/<NN>-<slug>.md`, numbered on from the existing tickets with
-blockers first. Drafts stay outside the repo and outside the tracker until the human says yes.
+blockers first. `<repo>` is the repo root's folder name and `<spec>` is the spec's issue number
+or feature slug. Start from an empty folder. Drafts stay outside the repo and outside the tracker
+until the human says yes.
 
 Write for a reader who has this ticket and the repo, and nothing else. A decision is one line
 that cites its id, and its rationale stays in the spec. Aim for about a page, because shorter
@@ -150,6 +161,12 @@ tickets get built more reliably, and keep any line that removes a guess.
 
 Check every pointer at the base commit: the symbol is defined in the file the pointer names
 (`git grep -n <symbol> <base> -- <path>`). A name that is used and defined nowhere is a hole.
+
+Check every **promise** between tickets. For each `Builds on`, `From` and `Assumes` line about
+an earlier ticket, find the criterion or decision in that ticket that forces it, and add one
+where there is none: a builder who passes every criterion of the blocker must leave what the
+next ticket needs. A choice left free in a blocker that could break a later criterion is not
+free: constrain it.
 
 Then run the **cold read** in [references/cold-read.md](references/cold-read.md): a fresh reader
 with only the drafts and the repo lists what it would have to guess. It finds what you cannot see
@@ -161,8 +178,13 @@ Done when all of these hold:
 - every criterion is one physical line starting `- [ ]`, because the engines that run tickets
   read criteria line by line
 - every decision, constraint and ticket criterion names its source
+- every criterion can fail: some input at its seam separates a right build from a wrong one,
+  with a variation of the seam named where the default values hide the difference
 - every pointer resolves at the base commit and carries no line number
-- what a blocker will deliver is named by its contract, since it does not exist yet
+- what a blocker will deliver is named by its contract, since it does not exist yet, and a
+  criterion or decision of that blocker forces it
+- every ticket still fits the size rule of step 3, with its ticket criteria counted; one that
+  does not is recut and shown to the human
 - the cold read is closed, as its reference defines
 - the human has seen every criterion and decision added since they approved the cut
 

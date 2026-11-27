@@ -45,6 +45,7 @@ for this ticket, named by contract.>
 - **NFR-<n>**: <the requirement, with its number and condition>
 - **Constraint**: <what the implementation must respect> (<the spec section or ADR it comes from>)
 - **Decided while cutting**: <the answer to a gap, in one line>
+- **Free**: <choices left to the builder that could be mistaken for decisions>
 - **Assumes**: <a fact this ticket depends on>. If it does not hold, stop and report.
 
 ## Code pointers
@@ -111,10 +112,15 @@ export", not "Add export download endpoint".
   Take it from an `INV-n` or a constraint of the spec.
 
 **Decisions and constraints.** Only what this ticket's code depends on. Restate the decision in
-one line and cite its id; the rationale stays in the spec. An `Assumes` line is for a fact the
-ticket breaks without and cannot make true itself: one of the spec's assumptions, something a
-blocker promises, or a property of the environment. It gives the agent a named reason to stop,
-where it would otherwise build around the hole.
+one line and cite its id; the rationale stays in the spec. An answer closed from prior art
+cites the code or the standard it follows. A `Free` line is optional: use it when the cold read
+shows a reader cannot tell a free choice from a missing decision.
+
+An `Assumes` line is for a fact the ticket breaks without and cannot make true itself, and that
+the agent can check: something a blocker promises, a property of the environment, or that the
+gate passes at the base commit. It gives the agent a named reason to stop, where it would
+otherwise build around the hole. State the fact alone, with nothing about how the ticket was
+written.
 
 **Code pointers.**
 

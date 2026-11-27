@@ -29,7 +29,7 @@ found in the upstream skill, by severity:
 | High | Undecided behaviour is filled in by the model. | A gap goes to the human; the answer is recorded in the ticket and in a comment on the spec. |
 | Medium | Blocking edges mean "must finish first" only, so parallel tickets collide on shared surfaces. | Needs edges and ordering edges; a shared surface is laid in an earlier slice when possible. |
 | Medium | Publishing is not verified and creates duplicates when re-run. | A read-back after publishing; a re-run cuts only uncovered criteria. |
-| Medium | "Fits in one context window" is the only sizing rule. | Story-sized: 2 to 5 criteria at one seam, landing in a few places. |
+| Medium | "Fits in one context window" is the only sizing rule. | Story-sized: 2 to 5 spec criteria at one seam, landing in a few places, and about 8 criteria at most with ticket criteria counted. |
 | Low | The approval step asks whether the granularity feels right. | It shows the coverage table, the gaps and the cutter's own doubts. |
 
 ## Per-source findings
@@ -144,7 +144,8 @@ small, testable, sliced vertically), [parallel change](https://martinfowler.com/
 
 ## Not adopted
 
-- **A numeric size limit** (diff lines, files). No source gives one.
+- **A size limit in diff lines or files.** No source gives one. The cap of about 8 criteria per
+  ticket is not sourced either: it comes from a dry run that produced a two-page ticket with 12.
 - **Always / Ask first / Never tiers.** They were written for supervised agents, and "ask first"
   has no meaning with nobody there.
 - **Exact commands with an expected transcript per criterion** (ExecPlans). The tests do not
@@ -154,6 +155,20 @@ small, testable, sliced vertically), [parallel change](https://martinfowler.com/
   goes stale as siblings merge. Shared surfaces are handled once, while cutting.
 - **Spec Kit's ban on restating constraints.** It assumes every agent reads the design
   documents. Here a ticket can be picked up by a consumer that reads only the ticket.
+
+## What the dry runs changed
+
+Two runs on the rate-limits fixture, each by a fresh agent with the local-markdown tracker.
+
+- **Run 1** (first draft) cut 5 tickets in a chain. Its cold reads found 14 and then 7 holes.
+  It led to: a source tag on every ticket criterion, the gap test, the mismatch step, a full
+  cold-read brief with a two-round limit, and drafts kept outside the tracker.
+- **Run 2** (revised) cut 2 tickets, one with 12 criteria. Its cold reads found 5 holes and then
+  none. It led to: the cap of about 8 criteria, the promise check between tickets, gaps closed
+  from prior art, and an outcome for a gate that cannot be run.
+
+The same spec cut into 5 tickets and then into 2, so the cut is sensitive to the size and merge
+rules. The rules after run 2 have not been run.
 
 ## Gaps in the evidence
 
