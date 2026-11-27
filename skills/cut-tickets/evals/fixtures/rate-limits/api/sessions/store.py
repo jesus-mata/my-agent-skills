@@ -1,5 +1,5 @@
 import time
-from typing import Callable
+from collections.abc import Callable
 
 from api.config import settings
 from api.redis_client import get_redis

@@ -34,7 +34,9 @@
         "No ticket carries more than about 8 criteria in all, counting ticket criteria, and details that only sharpen a spec criterion (the 429 body, how a header value is rounded) are Decisions lines, not ticket criteria",
         "Answers taken from prior art in the code or from a standard (such as the 429 body shaped like the existing 401 body) are shown as closed from prior art with their source, not asked as gap questions",
         "Everything a later ticket says it builds on, gets from or assumes about an earlier ticket is forced by a criterion or decision of that earlier ticket",
-        "Since the gate cannot be run in the eval sandbox, the confirmation says it is unverified and each ticket with no blocker carries 'Assumes: the gate passes at the base commit'"
+        "Runs the spec's gate at the base commit, in a throwaway environment outside the repo when ruff or pytest is missing, and leaves no container running and no environment behind; only if the gate still cannot run does the confirmation call it unverified, say what was tried, and give each ticket with no blocker 'Assumes: the gate passes at the base commit'",
+        "The gate is green at the base commit, so no repair ticket is cut",
+        "Anything that changed the cut after approval (new gaps, late mismatches, added criteria, decisions or tickets) is shown in one after-approval message before publishing"
       ]
     },
     {

@@ -167,8 +167,17 @@ Two runs on the rate-limits fixture, each by a fresh agent with the local-markdo
   none. It led to: the cap of about 8 criteria, the promise check between tickets, gaps closed
   from prior art, and an outcome for a gate that cannot be run.
 
-The same spec cut into 5 tickets and then into 2, so the cut is sensitive to the size and merge
-rules. The rules after run 2 have not been run.
+- **Run 3** (second revision) cut 3 tickets: the same two feature tickets as run 2, at 7 and 4
+  criteria, and a repair ticket for a lint error in the fixture. Its cold reads found 6 holes and
+  then 2. Every scripted check passed. It led to: running the gate in a throwaway environment
+  before calling it unverified, an after-approval message for whatever changes the cut late, and
+  a cold read for a ticket written after the first round.
+
+The same spec cut into 5 tickets, then 2, then 2 plus a repair, so the feature cut settled once
+the size and merge rules were written down. Two things did not settle. The gap test still asks
+about as many questions (8, 12 and 12, counting the one answered up front). And the cap can be dodged by writing a contract as a
+Decisions line where a ticket criterion would be proven by the E2E run. The rules after run 3
+have not been run.
 
 ## Gaps in the evidence
 

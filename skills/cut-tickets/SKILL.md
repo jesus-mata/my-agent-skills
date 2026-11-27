@@ -77,9 +77,14 @@ For each uncovered criterion, find:
 Then test the spec's own claims about the code. Run its gate at the base commit. Check that each
 seam it calls existing can already exercise a criterion, and that the prior art it names is
 there. A red gate, a seam that is not there yet or missing prior art is a **mismatch**: it goes
-to the human in step 4, with the slice that would repair it. A gate you cannot run here is
-**unverified**: say so in step 4, and give each ticket with no blocker the line
-`Assumes: the gate passes at the base commit`.
+to the human in step 4, with the slice that would repair it.
+
+A missing tool is no reason to skip the gate: every ticket copies it, so a gate that is red at
+the base commit stops the first agent at its first command. Install the project's development
+dependencies in a throwaway environment outside the repo and run the gate there, on a clean copy
+of the base commit. When it has run, stop what it started (containers, servers) and delete the
+environment. Only a gate that still cannot run is **unverified**: say in step 4 what you tried,
+and give each ticket with no blocker the line `Assumes: the gate passes at the base commit`.
 
 Done when each uncovered criterion has its seam, at least one symbol to change with its file, and
 either prior art or the note "first of its kind here", and every mismatch is written down.
@@ -153,7 +158,8 @@ Write one draft per ticket with [references/template.md](references/template.md)
 `~/.cache/cut-tickets/<repo>-<spec>/<NN>-<slug>.md`, numbered on from the existing tickets with
 blockers first. `<repo>` is the repo root's folder name and `<spec>` is the spec's issue number
 or feature slug. Start from an empty folder. Drafts stay outside the repo and outside the tracker
-until the human says yes.
+until the human says yes. A ticket added later takes the next free number and the others keep
+theirs: the edges carry the order, and a number only names a ticket.
 
 Write for a reader who has this ticket and the repo, and nothing else. A decision is one line
 that cites its id, and its rationale stays in the spec. Aim for about a page, because shorter
@@ -172,6 +178,11 @@ Then run the **cold read** in [references/cold-read.md](references/cold-read.md)
 with only the drafts and the repo lists what it would have to guess. It finds what you cannot see
 after reading the spec.
 
+Whatever changed the cut since the human approved it goes to them in one **after-approval
+message**, sent before step 6 asks for the yes: each new gap with your recommended answer, each
+mismatch found late with the ticket that repairs it, and each criterion, decision or ticket you
+added. Their answers are sources like any other.
+
 Done when all of these hold:
 
 - every uncovered criterion appears verbatim, with its id, in exactly one ticket
@@ -186,7 +197,7 @@ Done when all of these hold:
 - every ticket still fits the size rule of step 3, with its ticket criteria counted; one that
   does not is recut and shown to the human
 - the cold read is closed, as its reference defines
-- the human has seen every criterion and decision added since they approved the cut
+- the human has answered the after-approval message, if anything changed since they approved
 
 ## 6. Publish
 
