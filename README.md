@@ -25,6 +25,8 @@ them first, or those references dangle:
 
 `run-review` also needs Claude Code's built-in `/code-review`, so it reports `BLOCKED` on other agents, and an authenticated `gh` or `glab` for PR targets and issue specs.
 
+`do-code-review` needs only `git` and a shell, plus an authenticated `gh` or `glab` for PR/MR targets and issue specs. It depends on no other skill and runs on any agent, with subagents where the harness has them.
+
 In Claude Code:
 
 ```
@@ -84,6 +86,7 @@ behind the one you edit.
 | [`create-spec`](skills/create-spec/SKILL.md) | Turns an Accepted design doc, a wayfinder map or the decisions in the current conversation into a spec with traceable Given/When/Then acceptance criteria, and publishes it to the issue tracker under the `spec` label, ready for /cut-tickets. |
 | [`cut-tickets`](skills/cut-tickets/SKILL.md) | Cuts a spec made by /create-spec into self-contained, verifiable tickets for unattended agents, each owning its spec criteria and pointing at the parent spec, and publishes them to the issue tracker as sub-issues with their blocking edges. |
 | [`develop-ticket`](skills/develop-ticket/SKILL.md) | Develops a ticket or issue on the current branch: reads it, codes it test-first, validates and commits. Use when a ticket's code must be written on an assigned branch, by hand or from an orchestrator. For the full pipeline to an MR, use /implement-ticket. |
+| [`do-code-review`](skills/do-code-review/SKILL.md) | Reviews a diff, a branch against another branch, or a PR/MR for bugs and logic errors judged against the change's intent (its ticket or spec). Finders read the change in parallel, each finding is verified against the code, and the report ranks them by severity and ends in PASS, FAIL or BLOCKED. Use to review code changes or to check them against a ticket, by hand or from another skill. |
 | [`e2e`](skills/e2e/SKILL.md) | Bring up the local stack and end-to-end test a change — web app, HTTP API, CLI, or desktop app — driven by the project's root E2E.md. Use it when you need to verify that something actually works, not just that it compiles or that the unit tests pass. |
 | [`hc-implement-spec`](skills/hc-implement-spec/SKILL.md) | Implements every ticket of a spec made by /create-spec and /cut-tickets with an hc orchestrator: each ticket is developed and reviewed in its own terminal in dependency order, merged into an integration branch, then the whole spec is reviewed, E2E-tested and opened as one PR. Terminals show up named in herdr-app. |
 | [`hc-implement-ticket`](skills/hc-implement-ticket/SKILL.md) | Takes a ticket from code to MR with an hc orchestrator: develop, review and E2E each run in their own terminal, which stay open for follow-ups. |
