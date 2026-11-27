@@ -2,8 +2,9 @@
 
 Copy everything between the rules into the ticket and replace every `<...>`. Keep the headings and
 their order: the engines that run tickets, the reviewers and `/refine-ticket` all find things by
-heading. The ticket's title is the issue title; a local-markdown tracker puts it in the file, as
-[local-markdown.md](local-markdown.md) shows.
+heading. `/refine-ticket` has its own template with the same headings, for a ticket with no
+spec: a change to the headings belongs in both. The ticket's title is the issue title; a
+local-markdown tracker puts it in the file, as [local-markdown.md](local-markdown.md) shows.
 
 The ticket has three readers: the agent that builds it, the reviewer that checks the diff against
 it, and the E2E run that proves its criteria. None of them was in the conversation, and the first
