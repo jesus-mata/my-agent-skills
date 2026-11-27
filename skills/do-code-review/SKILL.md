@@ -70,7 +70,7 @@ The default branch is the one `origin/HEAD` points at, as the local ref stands.
      | PRE-EXISTING | Dismissed as Pre-existing, with the verifier's evidence |
 
    Done when every finding has a verdict applied and `<temp>/do-code-review/work/` holds no workspace of this run.
-6. **Rank and report** in the format below, as your final message. Order the findings by severity, and inside a level by verdict: confirmed, supported, unverified.
+6. **Rank and report.** Order the findings by severity, and inside a level by verdict: confirmed, supported, unverified. Your final message is the report alone, in the format below: it opens with `Target:` and ends on the `RESULT:` line, written as plain text, because callers read that last line.
 
 ## Subagents
 
