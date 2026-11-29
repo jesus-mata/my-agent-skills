@@ -56,7 +56,7 @@ End with this as your final message, one block per candidate, or the single line
 CANDIDATE
 - Kind: bug | missing | rule
 - Location: <file:line | criterion <n>>
-- Criterion: <n, when the candidate breaks or misses one>
+- Criterion: <n, only when the Claim makes that criterion's own words false>
 - Claim: <one sentence>
 - Trigger: <input, state or call path>
 - Impact: <observable wrong behaviour>
@@ -75,10 +75,10 @@ With criteria:
 ```
 ## Your lens: Intent
 
-Judge the change against each criterion in INTENT. Give every criterion one status:
+Judge the change against each criterion in INTENT, by its own words: a criterion is broken when, for an input it covers, the code at End does something other than what those words say. A defect that leaves those words true keeps the criterion `met`, and you report it as a candidate with no Criterion: a broken rule, a bug in the same function. Judge the code, not its tests: a criterion whose code is right is `met` however little its tests prove. Give every criterion one status:
 
 - met: name the `file:line` at End that satisfies it.
-- not met: report a candidate that names the criterion, at High or Critical. Code that exists and breaks the criterion is kind `bug`, located at its `file:line`. A requirement that nothing implements is kind `missing`, located at the criterion, and its Evidence says where you looked.
+- not met: report a candidate that names the criterion, at High or Critical. When a line at End decides the behaviour the criterion is about, the candidate is kind `bug`, located at that `file:line`: code that does the wrong thing, code that leaves the requirement out (a lookup that never folds case), or an entry point that never calls the code written for it. Kind `missing` is only for a requirement with no such line, like an endpoint or a command that does not exist: it is located at the criterion, and its Evidence says where you looked.
 - needs a human: the code alone cannot settle it. Say what would.
 
 A caller note on a criterion binds you: for example, one that says the work is outside this diff means that criterion is never `not met`.

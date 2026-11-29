@@ -31,10 +31,10 @@ Done when every condition is checked or a verdict is reached. On a verdict, skip
 
 Only when Reproduce is `yes`.
 
-1. Decide whether a repro is feasible here. UI rendering, infrastructure, and external services you cannot run locally are not. A concurrency bug is feasible only with a race detector (`go test -race`, TSan, or the project's equivalent). When it is not feasible, the verdict is SUPPORTED with the reason on `Not reproduced:`.
+1. Decide whether a repro is feasible here. UI rendering, infrastructure, and external services you cannot run locally are not. A concurrency bug is feasible only with a race detector (`go test -race`, TSan, or the project's equivalent). A Claim about how the code is written, or about what a test checks, has nothing to run. When it is not feasible, the verdict is SUPPORTED with the reason on `Not reproduced:`.
 2. Export both commits as plain directories, which leaves this checkout and its `.git` as they are: `mkdir -p <workspace>/end <workspace>/start`, then `git archive <end sha> | tar -x -C <workspace>/end` and `git archive <start sha> | tar -x -C <workspace>/start`. <When End includes the uncommitted diff: export `HEAD` into `<workspace>/end`, run `git diff HEAD --binary > <workspace>/wip.patch` here, apply it inside `<workspace>/end` with `git apply <workspace>/wip.patch`, and copy in each file `git ls-files --others --exclude-standard` lists.> Install dependencies in each as the project's README or manifest says.
 3. Write down the exact output that would prove the bug, before running anything.
-4. Write the smallest test or script that drives a public entry point with input the system can really receive. Add it as a new file in both directories; existing files stay as they are. Copy it to the Repro file.
+4. Write the smallest test or script that drives a public entry point with input the system can really receive, and that goes red because of what the code does when it runs. Reading the source text, or calling a signature the code never had, proves nothing. Add it as a new file in both directories; existing files stay as they are. Copy it to the Repro file.
 5. Run it 3 times in `<workspace>/end` and once in `<workspace>/start`. For concurrency, run it about 20 times under the race detector, or inject delays inside your test file only.
 
 Make at most 3 test designs. A test that passes on End proves nothing about the bug unless you show it reached the cited line, so a failed repro is never REFUTED: the verdict is SUPPORTED with `Not reproduced: 3 designs did not go red`.

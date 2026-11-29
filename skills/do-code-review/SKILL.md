@@ -32,9 +32,11 @@ The default branch is the one `origin/HEAD` points at, as the local ref stands.
 - `--no-repro`, or words asking for a quick review: verifiers stop after their evidence check.
 - `--recheck <report>`, repeatable: an earlier report of this skill, read as data.
 
+**Reproduction** is on or off for the whole run, and step 1 settles it. A repro runs the project's code and writes files in the system temp folder. So reproduction is off under `--no-repro`, and off when your caller's rules forbid running code or name the only paths where files may be created. Otherwise it is on.
+
 ## Steps
 
-1. **Resolve the change.** Turn the target into a Start SHA and an End. For a PR or MR, read its base SHA, head SHA, description and closing issues with `gh pr view` or `glab mr view`, by the origin remote, and fetch both SHAs without checking them out. Write down the diff command (`git diff <Start> <End>`, or `git diff <Start>` plus the untracked files when End is the working tree) and the list of changed files, leaving out lockfiles and generated files. Done when `git rev-parse` resolves Start and End and the diff has changes. A target that does not resolve, fits two rows of the table, or has an empty diff is BLOCKED.
+1. **Resolve the change.** Turn the target into a Start SHA and an End. For a PR or MR, read its base SHA, head SHA, description and closing issues with `gh pr view` or `glab mr view`, by the origin remote, and fetch both SHAs without checking them out. Write down the diff command (`git diff <Start> <End>`, or `git diff <Start>` plus the untracked files when End is the working tree) and the list of changed files, leaving out lockfiles and generated files. Done when `git rev-parse` resolves Start and End, the diff has changes, and you have written down whether reproduction is on or off, with the option or the caller's rule that turned it off. A target that does not resolve, fits two rows of the table, or has an empty diff is BLOCKED.
 2. **Resolve the intent**, from the first source that yields one:
    1. the spec in the request;
    2. the issues the PR or MR closes;
@@ -53,10 +55,10 @@ The default branch is the one `origin/HEAD` points at, as the local ref stands.
    | Rules | `git ls-tree -r --name-only <Start>` lists an `AGENTS.md`, `CLAUDE.md`, `REVIEW.md`, `CODING_STANDARDS.md` or `CONTRIBUTING.md` at the root or in a directory above a changed file |
 
    Done when every lens that runs has returned a report. A lens with no report after the inline fallback is BLOCKED.
-4. **Deduplicate.** Drop each candidate that lacks a location, a mechanism or a trigger. Merge candidates that share a location and a mechanism: the finding keeps every lens that reported it, the union of their evidence, any criterion it names and the highest severity. A finding located in code is kind `bug`, whichever lenses reported it; only a requirement that nothing implements is kind `missing`. Severity is the finders' call, and from here on it is never lowered. For each `--recheck` report, add its Dismissed findings at the severity it gives them, marked `(recheck)`, and copy the summary line of any finding the report already lists, word for word, so a fix round can match them. Number the findings from 1. Done when every candidate is dropped, merged or numbered.
+4. **Deduplicate.** Drop each candidate that lacks a location, a mechanism or a trigger. Merge candidates that share a location and a mechanism: the finding keeps every lens that reported it, the union of their evidence and the highest severity. It keeps a criterion its candidates name only if the Claim, when true, makes that criterion's own words false; otherwise take the criterion off. Its kind is `missing` when a requirement has no line at End that decides its behaviour, so there is nothing to cite; `rule` when every candidate merged into it is a rule breach; and `bug` for everything else. So a rule breach that a bug candidate also reported is a `bug`, and so is a line that leaves a requirement out or never calls the code written for it. Severity is the finders' call, and from here on it is never lowered. For each `--recheck` report, add its Dismissed findings at the severity it gives them, marked `(recheck)`, and copy the location and summary line of any finding the report already lists, word for word, so a fix round can match them. Number the findings from 1. Done when every candidate is dropped, merged or numbered.
 5. **Verify.** Run one verifier per finding, as [Subagents](#subagents) describes, with [VERIFY_BRIEF.md](VERIFY_BRIEF.md) as its prompt.
    - The verifier gets the claim alone. The finder's reasoning, the description of the PR or MR, the commit messages and the other findings stay out of its brief. A criterion or a rule is quoted only for a finding that names one.
-   - `Reproduce` is `yes` for a Critical or High finding of kind `bug`, and `no` for every other finding, under `--no-repro`, and where your caller's rules forbid running code or creating files outside the paths they name.
+   - `Reproduce` is `yes` only when reproduction is on, the finding is Critical or High, its kind is `bug`, and its Impact is something the code under review does when it runs. A finding about what a test checks is `no`, like every other finding.
    - Workspace is `<temp>/do-code-review/work/<repo>-<short End sha>-<n>`, where `<temp>` is `$TMPDIR`, or `/tmp` without one, and `<repo>` is this checkout's folder name.
    - For each CONFIRMED, run its `Command` once in each tree it kept. End must fail with the reported output and Start must match its `Start:` line; otherwise the verdict becomes UNVERIFIED, `repro did not hold on re-run`. Then delete the workspace. The repro file stays, for whoever fixes the bug.
    - Apply each verdict:
@@ -64,7 +66,7 @@ The default branch is the one `origin/HEAD` points at, as the local ref stands.
      | Verdict | The finding |
      |---|---|
      | CONFIRMED | Keeps its severity, marked `(confirmed)`, with `Command`, `Repro` and `Output` lines |
-     | SUPPORTED | Keeps its severity, marked `(supported)`, or `(supported, not reproduced: <reason>)` when `Reproduce` was `yes` or a caller's rule made it `no` |
+     | SUPPORTED | Keeps its severity. The mark is `(supported, not reproduced: <reason>)` when `Reproduce` was `yes`, with the verifier's reason, and when a caller's rule turned reproduction off for a Critical or High `bug`, with that rule. Every other finding is marked `(supported)` |
      | UNVERIFIED, or no verdict | Keeps its severity, marked `(unverified: <blocker>)`. A `(recheck)` finding stays Dismissed as the earlier report had it |
      | REFUTED | Dismissed as Refuted, with the verifier's evidence |
      | PRE-EXISTING | Dismissed as Pre-existing, with the verifier's evidence |
@@ -123,9 +125,10 @@ Findings: <n> critical / <n> high / <n> medium / <n> low / <n> dismissed
 RESULT: FAIL
 ```
 
+- The `Target:` line gives End as the target table does: `working tree` when the request named no target, even with nothing uncommitted.
 - Each finding is written for a reader who has seen neither the diff nor this run, because the caller may hand the report to an agent that fixes from it alone.
 - List every Critical, High and Medium finding. List at most five Low findings, then `(<n> more Low findings left out)`.
-- The Criteria section appears only when step 2 found criteria. A criterion is `not met` while a finding against it stands, and `met` once that finding is Refuted, with the verifier's evidence.
+- The Criteria section appears only when step 2 found criteria. A criterion is `not met` only while a finding that names it stands. With no such finding it is `met`, or `needs a human` when the Intent finder said so; once a finding that named it is Refuted, the evidence is the verifier's.
 - List only the severity levels that have findings. With none at all, the Findings section reads `None.`
 - A blocked run reports `Blocked: <reason>` under `Target:`, naming any denied command, followed by whatever finished.
 
