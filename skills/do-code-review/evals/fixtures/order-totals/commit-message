@@ -1,0 +1,5 @@
+feat: add discount codes
+
+Customers can enter SAVE10 or SAVE25 at checkout to take 10% or 25% off
+their order. Shipping stays free from 5000 after the discount, and an
+unknown code is rejected.

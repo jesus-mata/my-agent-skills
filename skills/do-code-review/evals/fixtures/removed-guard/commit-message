@@ -1,0 +1,9 @@
+refactor: extract account and journal helpers in ledger
+
+Deposit, Withdraw and Transfer each repeated the same lookup, ownership,
+overdraft and journal code. Pull it into owned, debit and record, flatten
+Transfer around them, and drop the validation that the account lookups
+already cover.
+
+No behaviour change. Adds a test for the Withdraw rollback; go vet and
+go test ./... pass.

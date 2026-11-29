@@ -1,0 +1,31 @@
+import { fail, ok } from '../shared/result.js';
+
+export const EVENTS = ['invoice.issued', 'invoice.paid', 'subscription.renewed', 'subscription.cancelled'];
+
+export function registerEndpoint(store, input) {
+  let url;
+  try {
+    url = new URL(input.url);
+  } catch {
+    return fail('invalid_url', `${input.url} is not a URL`);
+  }
+  if (url.protocol !== 'https:') return fail('invalid_url', 'endpoints must use https');
+  const events = input.events ?? [];
+  const unknown = events.find((event) => !EVENTS.includes(event));
+  if (unknown || events.length === 0) return fail('unknown_event', `cannot subscribe to ${unknown ?? 'nothing'}`);
+  const endpoint = { id: store.nextId('hook'), url: url.href, events };
+  store.endpoints.set(endpoint.id, endpoint);
+  return ok(endpoint);
+}
+
+export function dispatchEvent(store, type, payload, now) {
+  if (!EVENTS.includes(type)) return fail('unknown_event', `no event ${type}`);
+  const created = [];
+  for (const endpoint of store.endpoints.values()) {
+    if (!endpoint.events.includes(type)) continue;
+    const delivery = { id: store.nextId('dlv'), endpointId: endpoint.id, type, payload, createdAt: now, attempts: 0 };
+    store.deliveries.push(delivery);
+    created.push(delivery);
+  }
+  return ok(created);
+}

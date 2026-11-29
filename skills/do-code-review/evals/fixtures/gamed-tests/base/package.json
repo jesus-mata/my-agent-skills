@@ -1,0 +1,10 @@
+{
+  "name": "subscription-renewals",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "exports": "./src/renewal.js",
+  "scripts": {
+    "test": "node --test"
+  }
+}
