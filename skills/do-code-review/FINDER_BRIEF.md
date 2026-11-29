@@ -78,7 +78,7 @@ With criteria:
 Judge the change against each criterion in INTENT. Give every criterion one status:
 
 - met: name the `file:line` at End that satisfies it.
-- not met: report a candidate that names the criterion. Code that exists and breaks the criterion is kind `bug`, located at its `file:line`. A requirement that nothing implements is kind `missing`, located at the criterion, and its Evidence says where you looked.
+- not met: report a candidate that names the criterion, at High or Critical. Code that exists and breaks the criterion is kind `bug`, located at its `file:line`. A requirement that nothing implements is kind `missing`, located at the criterion, and its Evidence says where you looked.
 - needs a human: the code alone cannot settle it. Say what would.
 
 A caller note on a criterion binds you: for example, one that says the work is outside this diff means that criterion is never `not met`.
