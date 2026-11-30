@@ -1,0 +1,8 @@
+refactor: return result objects instead of throwing
+
+Every public function now returns { ok, value, error } where it used to
+throw a DeskError, and keeps the same error codes. Callers inside the
+service check ok before they read value. sendOverdueReminders keeps
+going past a reminder that fails and lists it under failed.
+
+DeskError is gone; src/index.js exports the ok and fail helpers instead.

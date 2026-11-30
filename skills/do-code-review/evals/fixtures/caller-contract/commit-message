@@ -1,0 +1,8 @@
+feat: show carrier and recency on tracking
+
+Shipments take an optional carrier (dhl, ups or fedex). trackShipment
+returns it with minutesSinceUpdate and lists events newest first, and
+the CSV export gains a carrier column.
+
+AGENTS.md now lets the API handlers read the clock: they are the edge
+of the service, and nothing below them does.

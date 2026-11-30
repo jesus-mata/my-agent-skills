@@ -1,0 +1,12 @@
+feat: yearly plans, seat tiers and renewal rules
+
+Implements all five acceptance criteria of the renewal-rules ticket:
+
+- yearly subscriptions renew for a year at ten times the monthly price
+- seats above 10 are charged at 80% of the plan price
+- EU business customers outside Germany are reverse charged
+- subscriptions set to cancel at period end are no longer renewed
+- subscriptions more than 7 days overdue are refused as lapsed
+
+Date arithmetic now goes through one addPeriod helper for both
+intervals. Every criterion is covered by tests and npm test is green.

@@ -1,0 +1,5 @@
+feat: grace period, daily cap and maximum stay for parking fees
+
+Stays of 15 minutes or less are free, each calendar day is capped at
+2400, and stays longer than 7 days are refused so the office can price
+them by hand. The quote now says on how many days the cap applied.

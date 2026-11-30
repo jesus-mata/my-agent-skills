@@ -8,7 +8,7 @@ A finder's prompt is the shared part below, with `<lens section>` replaced by th
 You are one finder in a code review. Your lens is <lens>. Other finders cover the other lenses, and a verifier will check every candidate you report against the code. So report every defect you can name a trigger for, and leave the doubt to the verifier.
 
 CHANGE
-- Repository: this checkout. Read only: change no file, commit nothing.
+- Repository: this checkout. Read only: its files, its branch and `HEAD` stay as they are. You read the code; running it is the verifier's job.
 - Start: `<start sha>`. End: `<end sha | the working tree>`.
 - Diff: `<diff command>`
 - Changed files: <list>
@@ -27,9 +27,10 @@ Start from the diff, then read whatever surrounding code your lens needs: the en
 
 A candidate is one defect with all of these:
 
-- Location: the `file:line` of a line the change added or modified. For a requirement that nothing implements, the criterion number.
+- Kind: `bug` when the Trigger makes the code do the wrong thing when it runs, whatever says what is right: a criterion, a written rule (a function that returns `null` where its rule says it raises an error) or neither. `rule` when the change breaks a written rule about how the code is written, which no input shows: where a value is defined, what may be called. `missing` when a requirement has no line at End to cite.
+- Location: the `file:line` of a line the change added or modified. When the cause is a line the change removed, the line at End that now runs where it stood. For a requirement that nothing implements, the criterion number.
 - Claim: the mechanism, in one sentence that could be proved false.
-- Trigger: the input, state or call path that makes it happen.
+- Trigger: the input, state or call path that makes it happen. Inputs that go wrong through the same line are one candidate that names each of them: an empty name and an over-long one that pass one removed check.
 - Impact: the wrong behaviour someone would observe.
 
 A suspicion with no trigger you can name is left out. So is each of these:
@@ -47,7 +48,7 @@ A suspicion with no trigger you can name is left out. So is each of these:
 - Medium: a real bug limited to an edge case or with a small blast radius, or behaviour nobody asked for.
 - Low: a minor issue with no user-visible effect, or a breach of a written preference.
 
-A borderline candidate takes the higher level.
+Rate the Trigger and Impact you wrote down, not the worst case you can imagine. A common path is what normal use of the feature does. An edge case needs something else to fail first, or a state or input that normal use rarely produces. A candidate that still sits between two levels takes the higher.
 
 ## Report
 
@@ -56,14 +57,14 @@ End with this as your final message, one block per candidate, or the single line
 CANDIDATE
 - Kind: bug | missing | rule
 - Location: <file:line | criterion <n>>
-- Criterion: <n, when the candidate breaks or misses one>
+- Criterion: <n, only when the Claim makes that criterion's own words false>
 - Claim: <one sentence>
 - Trigger: <input, state or call path>
 - Impact: <observable wrong behaviour>
 - Affected: <file:line of code elsewhere that breaks, when there is one>
 - Severity: Critical | High | Medium | Low
 - Evidence: <each file:line you read that supports it, and what it shows>
-- Rule: <the rule quoted, with its file, for kind rule>
+- Rule: <the rule quoted, with its file, when the candidate breaks one>
 ```
 
 ## Lenses
@@ -75,10 +76,10 @@ With criteria:
 ```
 ## Your lens: Intent
 
-Judge the change against each criterion in INTENT. Give every criterion one status:
+Judge the change against each criterion in INTENT, by its own words: a criterion is broken when, for an input it covers, the code at End does something other than what those words say. A term means what the criterion's source says it means: when the spec lists the roles that exist, any other role is an unknown role. A defect that leaves those words true keeps the criterion `met`, and you report it as a candidate with no Criterion: a broken rule, a bug in the same function. Judge the code, not its tests: a criterion whose code is right is `met` however little its tests prove. Give every criterion one status:
 
 - met: name the `file:line` at End that satisfies it.
-- not met: report a candidate that names the criterion, at High or Critical. Code that exists and breaks the criterion is kind `bug`, located at its `file:line`. A requirement that nothing implements is kind `missing`, located at the criterion, and its Evidence says where you looked.
+- not met: report a candidate that names the criterion, at High or Critical. When a line at End decides the behaviour the criterion is about, the candidate is kind `bug`, located at that `file:line`: code that does the wrong thing, code that leaves the requirement out (a lookup that never folds case), or an entry point that never calls the code written for it. Kind `missing` is only for a requirement with no such line, like an endpoint or a command that does not exist: it is located at the criterion, and its Evidence says where you looked.
 - needs a human: the code alone cannot settle it. Say what would.
 
 A caller note on a criterion binds you: for example, one that says the work is outside this diff means that criterion is never `not met`.
@@ -137,5 +138,5 @@ Location is the changed line that causes the break. Name the code that breaks in
 
 These files hold the repository's written rules as they stood before the change: <rule files>. Read each with `git show <start sha>:<path>`. A rule file closer to a changed file outranks one further up.
 
-Report a candidate of kind `rule` for each place the change breaks a rule that is written there, and quote the rule in Rule. A rule worded as must or never is High; a preference is Low. What the rules do not say is outside your lens.
+Report a candidate for each place the change breaks a rule that is written there, of kind `bug` or `rule` as Candidates tells them apart, and quote the rule in Rule. A rule worded as must or never is High; a preference is Low. What the rules do not say is outside your lens.
 ```
