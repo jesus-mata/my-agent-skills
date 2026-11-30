@@ -8,7 +8,7 @@ compatibility: Needs git and a shell. Uses subagents when the harness has them. 
 
 Review a change for defects, judged against what the change was meant to do. The pipeline is **Find → Deduplicate → Verify → Rank**. A **candidate** is a finder's claim. A **finding** is a candidate that survived deduplication. Only a verifier's verdict decides whether a finding is real.
 
-The review is read-only: code, tickets and PRs stay untouched, and acting on the findings belongs to the caller. Nobody may be watching, so decide and carry on; what you cannot decide ends the run as `RESULT: BLOCKED` with the reason. Your caller's rules outrank this skill: a step they forbid is skipped and named in the report.
+The review is read-only: code, tickets and PRs stay untouched, and acting on the findings belongs to the caller. You and the finders read the code; only a verifier runs it, tests included, and only in its own workspace, so the checkout gains no file. A scratch file you need, such as a filled brief, goes under the temp folder's `do-code-review/work/` and is deleted before the report; when reproduction is off, the run creates no file or folder at all. The repro files are all a run leaves behind. Nobody may be watching, so decide and carry on; what you cannot decide ends the run as `RESULT: BLOCKED` with the reason. Your caller's rules outrank this skill: a step they forbid is skipped and named in the report.
 
 ## The request
 
@@ -36,7 +36,7 @@ The default branch is the one `origin/HEAD` points at, as the local ref stands.
 
 ## Steps
 
-1. **Resolve the change.** Turn the target into a Start SHA and an End. For a PR or MR, read its base SHA, head SHA, description and closing issues with `gh pr view` or `glab mr view`, by the origin remote, and fetch both SHAs without checking them out. Write down the diff command (`git diff <Start> <End>`, or `git diff <Start>` plus the untracked files when End is the working tree) and the list of changed files, leaving out lockfiles and generated files. Done when `git rev-parse` resolves Start and End, the diff has changes, and you have written down whether reproduction is on or off, with the option or the caller's rule that turned it off. A target that does not resolve, fits two rows of the table, or has an empty diff is BLOCKED.
+1. **Resolve the change.** Turn the target into a Start SHA and an End. For a PR or MR, read its base SHA, head SHA, description and closing issues with `gh pr view` or `glab mr view`, by the origin remote, and fetch both SHAs without checking them out. Write down the diff command (`git diff <Start> <End>`, or `git diff <Start>` plus the untracked files when End is the working tree) and the list of changed files, leaving out lockfiles and generated files, with how many files and how many changed lines that is. Done when `git rev-parse` resolves Start and End, the diff has changes, and you have written down whether reproduction is on or off, with the option or the caller's rule that turned it off. A target that does not resolve, fits two rows of the table, or has an empty diff is BLOCKED.
 2. **Resolve the intent**, from the first source that yields one:
    1. the spec in the request;
    2. the issues the PR or MR closes;
@@ -54,8 +54,16 @@ The default branch is the one `origin/HEAD` points at, as the local ref stands.
    | Context | always |
    | Rules | `git ls-tree -r --name-only <Start>` lists an `AGENTS.md`, `CLAUDE.md`, `REVIEW.md`, `CODING_STANDARDS.md` or `CONTRIBUTING.md` at the root or in a directory above a changed file |
 
-   Done when every lens that runs has returned a report. A lens with no report after the inline fallback is BLOCKED.
-4. **Deduplicate.** Drop each candidate that lacks a location, a mechanism or a trigger. Merge candidates that share a location and a mechanism: the finding keeps every lens that reported it, the union of their evidence and the highest severity. It keeps a criterion its candidates name only if the Claim, when true, makes that criterion's own words false; otherwise take the criterion off. Its kind is `missing` when a requirement has no line at End that decides its behaviour, so there is nothing to cite; `rule` when every candidate merged into it is a rule breach; and `bug` for everything else. So a rule breach that a bug candidate also reported is a `bug`, and so is a line that leaves a requirement out or never calls the code written for it. Severity is the finders' call, and from here on it is never lowered. For each `--recheck` report, add its Dismissed findings at the severity it gives them, marked `(recheck)`, and copy the location and summary line of any finding the report already lists, word for word, so a fix round can match them. Number the findings from 1. Done when every candidate is dropped, merged or numbered.
+   Done when every lens that runs has returned a report, and Correctness has returned two when step 1's counts are past either limit. A lens with no report after the inline fallback is BLOCKED.
+4. **Deduplicate.** Turn the candidates into numbered findings.
+   - **Drop** a candidate only when it lacks a location, a mechanism or a trigger. One that looks wrong, out of scope or older than the change becomes a finding like the rest: that call is its verifier's.
+   - **Merge** candidates that are one defect: the same wrong line at End, or the same line the change removed, causes them. They are one defect even when they cite different lines or name different triggers, like an empty name and an over-long one that pass one removed check. Two lines that are each wrong are two defects, even when one fix could cover both. The finding keeps every lens that reported it, the union of their evidence and triggers, and the highest severity.
+   - **Criterion.** The finding keeps a criterion its candidates name only if the Claim, when true, makes that criterion's own words false, with each term read as the spec defines it; otherwise take the criterion off.
+   - **Kind.** The kind is `missing` when a requirement has no line at End that decides its behaviour, so there is nothing to cite; `rule` when it breaks a written rule about how the code is written and no input shows the breach when the code runs, like a value defined in the wrong module; and `bug` for everything else, whatever kind its candidates gave. So a function that returns `null` where its rule says it raises an error is a `bug` that quotes the rule, and so is a line that leaves a requirement out or never calls the code written for it.
+   - **Severity** is the finders' call, and from here on it is never lowered.
+   - **Recheck.** For each `--recheck` report, add its Dismissed findings at the severity it gives them, marked `(recheck)`, and copy the location and summary line of any finding the report already lists, word for word, so a fix round can match them.
+
+   Number the findings from 1. Done when every candidate is numbered, merged into a finding, or dropped for one of those three gaps.
 5. **Verify.** Run one verifier per finding, as [Subagents](#subagents) describes, with [VERIFY_BRIEF.md](VERIFY_BRIEF.md) as its prompt.
    - The verifier gets the claim alone. The finder's reasoning, the description of the PR or MR, the commit messages and the other findings stay out of its brief. A criterion or a rule is quoted only for a finding that names one.
    - `Reproduce` is `yes` only when reproduction is on, the finding is Critical or High, its kind is `bug`, and its Impact is something the code under review does when it runs. A finding about what a test checks is `no`, like every other finding.
@@ -66,12 +74,12 @@ The default branch is the one `origin/HEAD` points at, as the local ref stands.
      | Verdict | The finding |
      |---|---|
      | CONFIRMED | Keeps its severity, marked `(confirmed)`, with `Command`, `Repro` and `Output` lines |
-     | SUPPORTED | Keeps its severity. The mark is `(supported, not reproduced: <reason>)` when `Reproduce` was `yes`, with the verifier's reason, and when a caller's rule turned reproduction off for a Critical or High `bug`, with that rule. Every other finding is marked `(supported)` |
+     | SUPPORTED | Keeps its severity. A Critical or High `bug` whose Impact is something the code does when it runs is marked `(supported, not reproduced: <reason>)`: the verifier's reason when `Reproduce` was `yes`, otherwise the option or caller's rule that turned reproduction off. Every other finding is marked `(supported)` |
      | UNVERIFIED, or no verdict | Keeps its severity, marked `(unverified: <blocker>)`. A `(recheck)` finding stays Dismissed as the earlier report had it |
      | REFUTED | Dismissed as Refuted, with the verifier's evidence |
      | PRE-EXISTING | Dismissed as Pre-existing, with the verifier's evidence |
 
-   Done when every finding has a verdict applied and `<temp>/do-code-review/work/` holds no workspace of this run.
+   Done when every finding has a verdict applied and `<temp>/do-code-review/work/` holds nothing of this run: no workspace and no scratch file.
 6. **Rank and report.** Order the findings by severity, and inside a level by verdict: confirmed, supported, unverified. Your final message is the report alone, in the format below: it opens with `Target:` and ends on the `RESULT:` line, written as plain text, because callers read that last line.
 
 ## Subagents
@@ -125,11 +133,14 @@ Findings: <n> critical / <n> high / <n> medium / <n> low / <n> dismissed
 RESULT: FAIL
 ```
 
+- The report has the lines the format shows and no others. Every path is written in full: a `Repro:` line gives the file's absolute path, with no variable in it.
+- When Correctness ran as two finders, its entry on the `Lenses:` line says so and how the files were split: `Correctness: 2 subagents, files split by directory`.
+- A finding that step 4 marked `(recheck)` carries that mark after its verdict mark, or after `(<severity>, Refuted | Pre-existing)` when it is dismissed. No other finding carries it.
 - The `Target:` line gives End as the target table does: `working tree` when the request named no target, even with nothing uncommitted.
 - Each finding is written for a reader who has seen neither the diff nor this run, because the caller may hand the report to an agent that fixes from it alone.
 - List every Critical, High and Medium finding. List at most five Low findings, then `(<n> more Low findings left out)`.
 - The Criteria section appears only when step 2 found criteria. A criterion is `not met` only while a finding that names it stands. With no such finding it is `met`, or `needs a human` when the Intent finder said so; once a finding that named it is Refuted, the evidence is the verifier's.
-- List only the severity levels that have findings. With none at all, the Findings section reads `None.`
-- A blocked run reports `Blocked: <reason>` under `Target:`, naming any denied command, followed by whatever finished.
+- List only the severity levels that have findings. With none at all, the Findings section reads `None.` The Dismissed section is always there, and reads `None.` when nothing was dismissed.
+- A blocked run reports `Blocked: <reason>` under `Target:`, naming any denied command, followed by whatever finished. A line whose step never ran reads `not run`: `Intent: not run`, `Lenses: not run`, `Verify: not run`.
 
 The last line is `RESULT: BLOCKED` when a step above says so, otherwise `RESULT: FAIL` when a Critical or High finding stands, otherwise `RESULT: PASS`. Dismissed findings, `needs a human` criteria and a missing spec that nobody named never affect it.
