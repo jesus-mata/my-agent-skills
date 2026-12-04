@@ -215,6 +215,17 @@ do_install() {
   done
   IFS=$_old
   link_hc_templates
+  prune_all
+}
+
+# A skill or template deleted from the clone leaves dangling links behind; every install sweeps
+# them, whatever skills were named, so reinstalling after a pull leaves nothing broken.
+prune_all() {
+  title "pruning links to skills and templates that no longer exist"
+  _saved_args=$ARGS
+  ARGS=''
+  do_prune
+  ARGS=$_saved_args
 }
 
 # ---------------------------------------------------------------- hc templates
@@ -458,11 +469,6 @@ do_update() {
     info "not a git clone — skipping pull"
   fi
   do_install
-  title "pruning links to skills and templates that no longer exist"
-  _saved_args=$ARGS
-  ARGS=''
-  do_prune
-  ARGS=$_saved_args
 }
 
 # ---------------------------------------------------------------- adopt
@@ -638,8 +644,9 @@ USAGE
   bin/agent-skills <command> [skill...] [flags]
 
 COMMANDS
-  install [skill...]    Link skills into every detected target, and the hc templates if hc is here.
-  update                git pull, relink, then prune links to skills and templates that are gone.
+  install [skill...]    Link skills into every detected target, and the hc templates if hc is here;
+                        then prune links to skills and templates that are gone.
+  update                git pull, then install.
   status                Show what is linked, missing, shadowed or dangling.
   uninstall [skill...]  Remove links that point into this clone. Nothing else is touched.
   adopt <skill>         Move a real skill directory out of an agent into this clone, then link it back.

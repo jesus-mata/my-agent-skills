@@ -70,6 +70,9 @@ echo "== prune =="
 ln -s "$CLONE/skills/deleted-upstream" "$FAKE/.claude/skills/deleted-upstream"
 run prune >/dev/null
 expect "a dangling link into the clone is pruned" no test -L "$FAKE/.claude/skills/deleted-upstream"
+ln -s "$CLONE/skills/deleted-upstream" "$FAKE/.claude/skills/deleted-upstream"
+run install e2e >/dev/null
+expect "install prunes a skill deleted from the clone" no test -L "$FAKE/.claude/skills/deleted-upstream"
 
 echo "== unknown agent via --target =="
 run install --target "$FAKE/other-agent/skills" >/dev/null
