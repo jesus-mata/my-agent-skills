@@ -18,12 +18,8 @@ them first, or those references dangle:
 | `cut-tickets` | `/setup-matt-pocock-skills` (`/mattpocock-skills:setup-matt-pocock-skills`) |
 | `develop-ticket` | `/tdd` (`/mattpocock-skills:tdd`) |
 | `refine-ticket` | `/setup-matt-pocock-skills` (`/mattpocock-skills:setup-matt-pocock-skills`), `/grill-with-docs` (`/mattpocock-skills:grill-with-docs`), `/grilling` (`/mattpocock-skills:grilling`), `/domain-modeling` (`/mattpocock-skills:domain-modeling`) |
-| `run-review` | `/mattpocock-skills:code-review` |
 | `spike` | `/research` (`/mattpocock-skills:research`), `/prototype` (`/mattpocock-skills:prototype`), `/grilling` (`/mattpocock-skills:grilling`) |
 | `to-design-doc` | `/grilling` (`/mattpocock-skills:grilling`), `/domain-modeling` (`/mattpocock-skills:domain-modeling`) |
-| `work-ticket` | `/to-tickets` (`/mattpocock-skills:to-tickets`) |
-
-`run-review` also needs Claude Code's built-in `/code-review`, so it reports `BLOCKED` on other agents, and an authenticated `gh` or `glab` for PR targets and issue specs.
 
 `do-code-review` needs only `git` and a shell, plus an authenticated `gh` or `glab` for PR/MR targets and issue specs. It depends on no other skill and runs on any agent, with subagents where the harness has them.
 
@@ -33,17 +29,10 @@ In Claude Code:
 /plugin install mattpocock-skills@claude-plugins-official
 ```
 
-`herdr-implement-spec` and `herdr-spec-engine` also need the [herdr](https://github.com/herdrdev/herdr)
-CLI and an authenticated `gh`; `herdr-spec-engine` also needs `python3` 3.11 or newer.
-
 `hc-implement-ticket` and `hc-implement-spec` need `hc` (herdr-core), `jq` and an authenticated
 `gh` or `glab`, plus the hc templates in [`templates/`](templates), which the installer links for
 you (see [hc templates](#hc-templates)). Herdr is optional; with it, every terminal gets its own
 named tab.
-
-`work-ticket` runs only inside a herdr session and only from Claude Code: it calls
-`~/.claude/skills/work-ticket/start-ticket.sh` and its agents use Claude Code's built-in
-`/code-review`. It needs `git`, `python3`, and an authenticated `gh` (GitHub) or `glab` (GitLab).
 
 `merge-pr` needs `git` and an authenticated `gh`, and works on GitHub only. It removes herdr
 worktrees through `herdr` (which also needs `python3`) and plain git worktrees with `git`, so herdr
@@ -90,19 +79,15 @@ behind the one you edit.
 | [`e2e`](skills/e2e/SKILL.md) | Bring up the local stack and end-to-end test a change — web app, HTTP API, CLI, or desktop app — driven by the project's root E2E.md. Use it when you need to verify that something actually works, not just that it compiles or that the unit tests pass. |
 | [`hc-implement-spec`](skills/hc-implement-spec/SKILL.md) | Implements every ticket of a spec made by /create-spec and /cut-tickets with an hc orchestrator: each ticket is developed and reviewed in its own terminal in dependency order, merged into an integration branch, then the whole spec is reviewed, E2E-tested and opened as one PR. Terminals show up named in herdr-app. |
 | [`hc-implement-ticket`](skills/hc-implement-ticket/SKILL.md) | Takes a ticket from code to MR with an hc orchestrator: develop, review and E2E each run in their own terminal, which stay open for follow-ups. |
-| [`herdr-implement-spec`](skills/herdr-implement-spec/SKILL.md) | Implement every ticket of a spec/PRD by orchestrating parallel Claude instances in herdr worktrees, wave by wave, merging each into a spec branch, then code-review and E2E-test the whole spec. Use when the user hands you a spec or PRD (or its GitHub issue) and wants its linked issues or slices implemented, not just a single ticket. Use only when the user explicitly asks for it instead of herdr-spec-engine. |
-| [`herdr-spec-engine`](skills/herdr-spec-engine/SKILL.md) | Implements every ticket of a spec, PRD or epic with parallel Claude agents in herdr worktrees, driven by a deterministic engine that schedules, reviews, gates and merges each ticket into a spec branch, then code-reviews and E2E-tests the whole spec; Claude only supervises its escalations. Use when the user hands over a spec or PRD (or its GitHub issue) and wants all its tickets or sub-issues implemented, not a single ticket. Default choice over herdr-implement-spec. |
 | [`implement-ticket`](skills/implement-ticket/SKILL.md) | Takes a ticket from code to MR: develops it, E2E-tests it, runs spec and code review, fixes what they find, then opens an MR against the default branch. |
 | [`merge-pr`](skills/merge-pr/SKILL.md) | Squash-merges a GitHub pull request once its checks pass, resolving only trivial conflicts (with a Sonnet subagent) and escalating anything that touches logic or scope, then deletes the remote branch, updates the main checkout and removes the PR's local branch and worktree — herdr or plain git. Use when the user types /merge-pr with a PR number, URL or branch, or none for the current branch's PR. |
 | [`ping-me`](skills/ping-me/SKILL.md) | Sends the user a ntfy push once their request is finished. Use when the user tells you to "ping me", alone or as part of a task (e.g. "fix the test and ping me"). Not for "ping me" inside quoted text, code or logs, or in questions about this skill. |
 | [`refine-ticket`](skills/refine-ticket/SKILL.md) | Refines one existing ticket in place until an unattended agent can build it. It checks the ticket's claims against the code, settles its open decisions with the human, rewrites the body in the /cut-tickets format and labels it, or sends the ticket to be closed, turned into a spec or grilled when it cannot be refined. |
 | [`rex-implement-ticket`](skills/rex-implement-ticket/SKILL.md) | Launches a GitHub issue to a PR in a fresh worktree, from an Opus agent in its own Rex tab that develops, reviews, fixes, opens the PR and pings you. |
-| [`run-review`](skills/run-review/SKILL.md) | Runs `/code-review high` and `/mattpocock-skills:code-review`, classifies every finding per axis (Bugs, Standards, Spec) as Critical, High, Medium or Low, then reproduces Critical and High bugs to drop false positives, ending in a PASS/FAIL/BLOCKED verdict. Use when review findings need a severity or a verdict, by hand or from another skill. |
 | [`run-tests`](skills/run-tests/SKILL.md) | Runs the project's existing test suites on the current branch or worktree and reports a verdict per tier. Use to run the tests or check for regressions, by hand or from another skill. Not for writing tests or proving acceptance criteria (use /e2e). |
 | [`spike`](skills/spike/SKILL.md) | Runs a time-boxed spike on one technical unknown. It gathers evidence through research, prototypes or a feasibility PoC on a throwaway branch, and writes a report of options and recommendations for /grilling to decide on. Use when a decision is blocked on a question like "can X do Y here", "which architecture or API contract fits", or "is this feasible", or when the user asks for a spike, investigation or proof of concept before committing to a direction. |
 | [`to-design-doc`](skills/to-design-doc/SKILL.md) | Turns the grilling in the current conversation into a design doc that reviewers can weigh in on, then folds their feedback in until it is Accepted and ready for /create-spec. |
 | [`web-prototype`](skills/web-prototype/SKILL.md) | Designs a client website in pen.dev and builds it as a navigable Astro + Tailwind prototype deployed to a Cloudflare Worker, which then becomes the foundation for real development. Use when the user wants a web design prototype, mockup or landing page to show a client, or wants to apply client feedback to an existing prototype. |
-| [`work-ticket`](skills/work-ticket/SKILL.md) | Runs one ticket end to end from inside Herdr. Spawns a Claude agent in its own git worktree that implements the ticket and opens a PR/MR, then code-reviews it and E2E-tests it against the ticket's acceptance criteria, and reports the verdict back. Use when the user, in a Herdr session, wants to work on, implement or ship a single GitHub or GitLab ticket or issue, or validate an implementation against its acceptance criteria. Not for a whole spec or PRD (use herdr-spec-engine) nor outside Herdr (the user runs /implement-ticket). |
 
 <!-- skills:end -->
 

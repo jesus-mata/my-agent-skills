@@ -12,8 +12,8 @@ The stages run in this order, and the first one that can't be resolved ends the 
 3. **E2E:** runs `/e2e` in a new sub-agent against every acceptance criterion, then fixes what
    fails. It is skipped when the change has no visible behaviour on a web, API, CLI or desktop
    surface, or the repo has no `E2E.md`.
-4. **Review:** runs `/run-review` with the ticket as its spec, which covers bugs, standards and
-   spec.
+4. **Review:** runs `/do-code-review` with the ticket as its spec, which judges the change
+   against the ticket and verifies every finding.
 5. **Fix:** fixes every Critical and High, then validates, and re-runs `/e2e` if the fixes changed
    code, unless it was skipped.
 6. **Open the MR:** pushes the branch and opens a PR/MR with `Closes #<n>` and any criteria E2E
@@ -35,11 +35,9 @@ confirms the target is not production.
 /implement-ticket 42
 ```
 
-Only you can start it: the model never invokes it on its own. Inside a Herdr session, use
-`/work-ticket` instead. To run each stage in its own `hc` terminal, use `/hc-implement-ticket`.
+Only you can start it: the model never invokes it on its own. To run each stage in its own `hc` terminal, use `/hc-implement-ticket`.
 
-It needs an authenticated `gh` or `glab`, plus `/mattpocock-skills:code-review` and Claude Code's
-built-in `/code-review`, which `/run-review` calls.
+It needs an authenticated `gh` or `glab`, plus `/do-code-review`.
 
 The run ends with a report of each stage, any open findings and what needs you, and a last line
 of `RESULT: PASS`, `FAIL` or `BLOCKED`. `PASS` means every stage passed or was skipped and the MR

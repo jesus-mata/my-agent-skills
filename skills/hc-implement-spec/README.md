@@ -18,8 +18,8 @@ tab. Merging the PR stays with you.
 3. **Runs the frontier,** up to `--parallel` tickets at once (3 by default). Ticket 12 gets branch
    `spec/7-t12` in `../worktree/<repo>-spec_7-t12`, from the current tip of `spec/7`, and one
    terminal, `s7-dev-12`, from the `spec-coder` template. It runs `/develop-ticket`, then
-   `/run-review --fresh-classify`, then fix rounds, up to 3 reviews. The reviews and their
-   classification run in fresh sub-agents, so the author never judges its own findings.
+   `/do-code-review`, then fix rounds, up to 3 reviews. The review's finders and verifiers run in
+   fresh sub-agents, so the author never judges its own findings.
 4. **Merges** each finished ticket through a Sonnet sub-agent, one at a time. It merges `spec/7`
    into the ticket's branch, resolves trivial conflicts, runs the cheap gate (format, lint,
    typecheck or build, fast unit tests), then merges the ticket into `spec/7` with `--no-ff`. A

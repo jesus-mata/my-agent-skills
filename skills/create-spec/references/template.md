@@ -77,8 +77,8 @@ Each one is measurable.>
 
 ## Gate
 
-<The commands every ticket must pass, taken from the repo's build files. `herdr-spec-engine`
-reads the first fenced block under this heading.>
+<The commands every ticket must pass, taken from the repo's build files. Spec runners
+read the first fenced block under this heading.>
 
 ```sh
 <command>

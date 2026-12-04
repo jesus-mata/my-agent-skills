@@ -70,12 +70,10 @@ Models: orchestrator <m>, dev <m>, review <m>, e2e <m>
 
 Develop: <PASS | FAIL | BLOCKED>
 E2E: <PASS | FAIL | BLOCKED | SKIPPED: reason | not run>
-Bugs: <n> fixed, <n> open | blocked: reason
-Standards: <n> fixed, <n> open | blocked: reason
-Spec: <n> fixed, <n> open | blocked: reason
+Review: <n> fixed, <n> open | blocked: reason
 
 Open findings:
-- <axis> <severity> <file:line> <summary>
+- <severity> <file:line> <summary>
 
 Needs human: <failing criteria and what was tried, NOT VERIFIABLE criteria, `ROTATE` secrets, or none>
 

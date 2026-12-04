@@ -214,7 +214,7 @@ CI: <PASS | no checks | FAIL | BLOCKED | not run>, fix rounds <n>
 CI only: <gate checks whose tool is missing here, or none>
 
 Open findings:
-- <axis> <severity> <file:line> <summary>
+- <severity> <file:line> <summary>
 
 Needs human: <open escalations, NOT VERIFIABLE criteria, `ROTATE` secrets, or none>
 
