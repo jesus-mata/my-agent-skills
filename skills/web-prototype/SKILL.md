@@ -1,5 +1,6 @@
 ---
 name: web-prototype
+disable-model-invocation: true
 description: Designs a client website in pen.dev and builds it as a navigable Astro + Tailwind prototype deployed to a Cloudflare Worker, which then becomes the foundation for real development. Use when the user wants a web design prototype, mockup or landing page to show a client, or wants to apply client feedback to an existing prototype.
 ---
 
