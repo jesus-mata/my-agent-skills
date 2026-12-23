@@ -1,0 +1,5 @@
+feat: archive daily sales reports
+
+Reports can be saved to an archive folder, one text file per date and
+title, and listed again newest first. Saving goes through a temporary
+file so that a report already in the archive is never half overwritten.

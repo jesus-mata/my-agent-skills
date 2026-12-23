@@ -9,6 +9,8 @@
 #   branch           the change branch's name, on one line
 #   commit-message   the message of the change commit
 #   removed          optional: paths the change deletes, one per line
+#   followup/        optional: files laid over the change and committed as a second commit on the branch
+#   followup-message the message of that commit, needed with followup/
 #   dirty/           optional: files laid over the change without committing them
 # --dirty also overlays the fixture's dirty/ folder without committing it, leaving modified and
 # untracked files in the working tree.
@@ -17,6 +19,7 @@ set -eu
 src="$(CDPATH='' cd -- "$(dirname -- "$0")" && pwd -P)/fixtures/$1"
 [ -d "$src/base" ] && [ -d "$src/change" ] || { echo "setup-fixture: no fixture named $1" >&2; exit 1; }
 [ -f "$src/branch" ] && [ -f "$src/commit-message" ] || { echo "setup-fixture: fixture $1 needs a branch file and a commit-message file" >&2; exit 1; }
+[ ! -d "$src/followup" ] || [ -f "$src/followup-message" ] || { echo "setup-fixture: fixture $1 has a followup/ folder but no followup-message file" >&2; exit 1; }
 [ ! -e "$2" ] || { echo "setup-fixture: $2 already exists" >&2; exit 1; }
 [ $# -eq 2 ] || [ -d "$src/dirty" ] || { echo "setup-fixture: fixture $1 has no dirty/ folder" >&2; exit 1; }
 mkdir -p "$2"
@@ -42,6 +45,11 @@ if [ -f "$src/removed" ]; then
 fi
 git -C "$repo" add -A
 commit "$repo" < "$src/commit-message"
+if [ -d "$src/followup" ]; then
+  cp -R "$src/followup/." "$repo/"
+  git -C "$repo" add -A
+  commit "$repo" < "$src/followup-message"
+fi
 if [ $# -eq 3 ]; then
   cp -R "$src/dirty/." "$repo/"
 fi

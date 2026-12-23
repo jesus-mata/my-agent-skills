@@ -1,0 +1,5 @@
+feat: refuse overlapping bookings and add a waitlist
+
+Two active bookings can no longer share a room and a time, a booking
+lasts at most four hours, and people can wait for a taken slot. Cancelling
+gives the slot to the first person waiting for it.

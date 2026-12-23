@@ -40,7 +40,7 @@ The default branch is the one `origin/HEAD` points at, as the local ref stands.
 2. **Resolve the intent**, from the first source that yields one:
    1. the spec in the request;
    2. the issues the PR or MR closes;
-   3. the issues named in the branch name and in `git log <Start>..<End>`;
+   3. the issues that the branch name or `git log <Start>..<End>` names by number, key or URL. A ticket file whose title resembles the branch name is not named by it: leave it out of the intent;
    4. the **stated intent**: the PR or MR description and the commit messages;
    5. none.
 
@@ -80,7 +80,7 @@ The default branch is the one `origin/HEAD` points at, as the local ref stands.
      | PRE-EXISTING | Dismissed as Pre-existing, with the verifier's evidence |
 
    Done when every finding has a verdict applied and `<temp>/do-code-review/work/` holds nothing of this run: no workspace and no scratch file.
-6. **Rank and report.** Order the findings by severity, and inside a level by verdict: confirmed, supported, unverified. Your final message is the report alone, in the format below: it opens with `Target:` and ends on the `RESULT:` line, written as plain text, because callers read that last line.
+6. **Rank and report.** Order the findings by severity, and inside a level by verdict: confirmed, supported, unverified. Your final message is the report alone, in the format below: its first characters are `Target:` and its last line is the `RESULT:` line, because callers read that last line. Never wrap the report in a code fence: the fence around the format below is not part of it, and a closing fence would hide the result.
 
 ## Subagents
 
@@ -139,7 +139,7 @@ RESULT: FAIL
 - The `Target:` line gives End as the target table does: `working tree` when the request named no target, even with nothing uncommitted.
 - Each finding is written for a reader who has seen neither the diff nor this run, because the caller may hand the report to an agent that fixes from it alone.
 - List every Critical, High and Medium finding. List at most five Low findings, then `(<n> more Low findings left out)`.
-- The Criteria section appears only when step 2 found criteria. A criterion is `not met` only while a finding that names it stands. With no such finding it is `met`, or `needs a human` when the Intent finder said so; once a finding that named it is Refuted, the evidence is the verifier's.
+- The Criteria section appears only when step 2 found criteria. A criterion is `not met` only while a finding that names it stands. With no such finding it is `met`, or `needs a human` when the Intent finder said so; once a finding that named it is Refuted, the evidence is the verifier's. A criterion that only a Medium finding names is still `not met`, and does not make the result FAIL.
 - List only the severity levels that have findings. With none at all, the Findings section reads `None.` The Dismissed section is always there, and reads `None.` when nothing was dismissed.
 - A blocked run reports `Blocked: <reason>` under `Target:`, naming any denied command, followed by whatever finished. A line whose step never ran reads `not run`: `Intent: not run`, `Lenses: not run`, `Verify: not run`.
 
