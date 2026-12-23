@@ -1,0 +1,5 @@
+fix: allow bookings that touch end to start
+
+A booking that started exactly when another ended was refused. The
+overlap rule moves to src/overlap.js, so that booking and the waitlist
+share it.

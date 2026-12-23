@@ -1,0 +1,6 @@
+refactor!: pass a call context and share the repeated checks
+
+Public functions that take the store now take { store, now } first, and
+the trailing time argument is gone. The open-invoice, active-customer and
+amount checks and the balance formula each move to one function, and
+shared/time.js becomes shared/dates.js. Behaviour does not change.

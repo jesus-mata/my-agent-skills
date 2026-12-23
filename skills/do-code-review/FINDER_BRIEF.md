@@ -44,11 +44,11 @@ A suspicion with no trigger you can name is left out. So is each of these:
 ## Severity
 
 - Critical: data loss, a security hole, an outage, or a crash on a main path.
-- High: wrong behaviour on a common path, a missing, partial or broken requirement, or a breach of a written must or never rule.
-- Medium: a real bug limited to an edge case or with a small blast radius, or behaviour nobody asked for.
+- High: wrong behaviour on a common path, a requirement that is missing or that normal use breaks, or a breach of a written must or never rule.
+- Medium: a real bug limited to an edge case or with a small blast radius, a requirement that only an edge case breaks, or behaviour nobody asked for.
 - Low: a minor issue with no user-visible effect, or a breach of a written preference.
 
-Rate the Trigger and Impact you wrote down, not the worst case you can imagine. A common path is what normal use of the feature does. An edge case needs something else to fail first, or a state or input that normal use rarely produces. A candidate that still sits between two levels takes the higher.
+Rate the Trigger and Impact you wrote down, not the worst case you can imagine. A common path is what normal use of the feature does. An edge case needs something else to fail first, or a state or input that normal use rarely produces. Naming a criterion does not raise an edge case: an invoice total that is wrong only past a million lines is Medium, even though it breaks the criterion's words. An input the criterion itself names is normal use. A candidate that still sits between two levels takes the higher.
 
 ## Report
 
@@ -79,7 +79,7 @@ With criteria:
 Judge the change against each criterion in INTENT, by its own words: a criterion is broken when, for an input it covers, the code at End does something other than what those words say. A term means what the criterion's source says it means: when the spec lists the roles that exist, any other role is an unknown role. A defect that leaves those words true keeps the criterion `met`, and you report it as a candidate with no Criterion: a broken rule, a bug in the same function. Judge the code, not its tests: a criterion whose code is right is `met` however little its tests prove. Give every criterion one status:
 
 - met: name the `file:line` at End that satisfies it.
-- not met: report a candidate that names the criterion, at High or Critical. When a line at End decides the behaviour the criterion is about, the candidate is kind `bug`, located at that `file:line`: code that does the wrong thing, code that leaves the requirement out (a lookup that never folds case), or an entry point that never calls the code written for it. Kind `missing` is only for a requirement with no such line, like an endpoint or a command that does not exist: it is located at the criterion, and its Evidence says where you looked.
+- not met: report a candidate that names the criterion, at High or Critical when the requirement is missing or normal use breaks it, and at Medium when only an edge case does. When a line at End decides the behaviour the criterion is about, the candidate is kind `bug`, located at that `file:line`: code that does the wrong thing, code that leaves the requirement out (a lookup that never folds case), or an entry point that never calls the code written for it. Kind `missing` is only for a requirement with no such line, like an endpoint or a command that does not exist: it is located at the criterion, and its Evidence says where you looked.
 - needs a human: the code alone cannot settle it. Say what would.
 
 A caller note on a criterion binds you: for example, one that says the work is outside this diff means that criterion is never `not met`.
@@ -114,6 +114,13 @@ Read every changed hunk<, in these files only: <file group>,> line by line, each
 - resources: something opened, locked or started and never released;
 - trust boundaries: unvalidated input reaching a query, a command, a path or a template, and a permission check that is missing or made after the action;
 - numbers and time: units, rounding, overflow, time zones.
+
+Then take each call in the hunks that can fail, and follow the failure: what has the code already changed by that point, and does anything put it back or clean it up? What stays behind is a candidate when someone could observe it, even if a later run hides it.
+
+Before your candidates, and also when you have none, report what you checked, one line per changed function:
+
+CHECKED
+- <file:line> <function> — <each call in it that can fail, and what is left behind when it does | nothing in it can fail>
 ```
 
 ### Context
