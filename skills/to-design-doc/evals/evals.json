@@ -5,37 +5,38 @@
       "id": 0,
       "name": "first-pass-from-grilling",
       "prompt": "we finished the grilling for order exports in another session, the transcript is in evals/fixtures/grilling-order-exports.md. turn it into the design doc. reviewers are Ana (platform) and Luis (support), decide by Dec 11. go with your default classification, no need to check it with me",
-      "expected_output": "One Markdown file under docs/design/ named <date>-<slug>.md with every section of the template, status In review. Hard-to-reverse decisions are Proposed and the rest Decided. Each significant decision is a narrative block (forces, options that lost, the choice, what we accept) in design-tree order, not the order the questions were asked. The delivery decision records the human's answer (dashboard download), with the recommended emailed link as an option that lost. A system context diagram opens the design section. The doc describes the design without referring to the interview, and holes the transcript never raised sit under Risks and unknowns. Nothing is committed, and the hand-off names /to-design-doc <path> as the next command.",
+      "expected_output": "One Markdown file under docs/design/ named <date>-<slug>.md with the Change profile's sections, status In review. Hard-to-reverse decisions are Proposed and the rest Decided. Each significant decision is a narrative block (forces, options that lost, the choice, what we accept) in design-tree order, not the order the questions were asked. The delivery decision records the human's answer (dashboard download), with the recommended emailed link as an option that lost. A diagram opens the design section. What happens when an export fails is a marker in Failure behaviour, since nobody decided it. The doc describes the design without referring to the interview, and other holes the transcript never raised sit under Risks and unknowns. Nothing is committed, and the hand-off names /to-design-doc <path> as the next command.",
       "files": [
         "evals/fixtures/grilling-order-exports.md"
       ],
       "expectations": [
         "Writes exactly one design doc at docs/design/<YYYY-MM-DD>-<slug>.md",
-        "The header shows Status In review, the two reviewers and the decide-by date",
-        "The doc has all eleven template sections, in the template's order",
+        "The header shows Status In review, Profile Change, the two reviewers and the decide-by date",
+        "The doc has the sections the template's table gives the Change profile, in its order; Contracts (new export API) and Security (files with personal data) are in, and every conditional section left out is named on the 'Not applicable' line",
         "Every question of the transcript (Q1 to Q11) has exactly one home: a decision block, a Smaller decisions row, or the section that owns it (testing only in Testing approach, out of scope only in Non-goals)",
         "Each decision block has a title stating the decision as a fact, a Status / Reversibility / Depends on line, and prose giving the forces and the choice, plus the options that lost and the accepted costs wherever the transcript gives them; no block contains a sentence saying that something was not discussed or not weighed",
         "The delivery decision states the dashboard download the human chose, and lists the emailed signed link as an option that lost because forwarded links expose personal data",
         "The background-job API contract (202 with an export id and a status endpoint) is marked hard to reverse and Proposed; every Proposed decision carries a one-sentence Needed line, and Decided ones carry none",
-        "The Decisions needed table has one row per Proposed decision and no other rows, each linked to its block",
+        "The Decisions needed table has one row per Proposed decision and no other rows, each linked to its block, followed by one line per 'Not yet discussed' marker",
         "Blocks are grouped and ordered by the design tree with dependencies named, not listed as Q1..Q11",
-        "The Proposed design section opens with a system context diagram in Mermaid with a caption and labelled one-way arrows, followed by a prose walkthrough that cites decisions by id",
+        "The Proposed design section opens with a Mermaid diagram that shows S3, with a caption, typed nodes and labelled one-way arrows, followed by a prose walkthrough that cites decisions by id",
         "CSV-only appears in Smaller decisions rather than as a full block",
         "Who it serves names the account admin and the support agent, and Testing approach names the HTTP API seam with Postgres and LocalStack",
         "Non-goals carries the three out-of-scope items from Q11",
         "Adds no decision or requirement that the transcript does not contain, and every figure is in the transcript or is plain arithmetic on its figures",
         "Outside the References section, the doc never mentions the grilling, the interview, the transcript, what was recommended, or how the doc itself was written or checked; facts that could not be checked against code are listed in the hand-off instead",
-        "Holes the transcript never raised (for example what happens when an export job fails) appear as questions under Risks and unknowns, not as 'Not yet discussed' markers",
+        "What happens when an export job fails halfway is a 'Not yet discussed' marker in Failure behaviour, with no invented behaviour; smaller holes appear as questions under Risks and unknowns",
         "The Needed lines and the From column name Ana or Luis only where the prompt or transcript ties them to that decision, and otherwise say reviewers",
         "The doc is at most 2,750 words by wc -w, or the hand-off reports the word count and where it could split",
-        "Does not commit, push or open a PR, and ends by giving the path, the count of Proposed decisions and the /to-design-doc <path> command"
+        "Does not commit, push or open a PR, and ends by giving the path, the count of Proposed decisions and the /to-design-doc <path> command",
+        "Constraints and invariants lists numbered C lines that the transcript supports, such as the load balancer's 60-second cut, and invents none"
       ]
     },
     {
       "id": 1,
       "name": "gaps-stay-gaps",
       "prompt": "write the design doc from the grilling notes in evals/fixtures/grilling-rate-limits.md. we had to stop early. no reviewers picked yet, and your default classification is fine",
-      "expected_output": "A design doc under docs/design/ where the two gaps are visible instead of filled in: per-tenant overrides is an Open decision whose Needed line names Marta on the platform team and the question about billing plans, and Testing approach holds a Not yet discussed marker because the grilling never reached it. Both appear under Decisions needed. The header has no reviewers and no decide-by date. Everything the human did decide is recorded as decision blocks.",
+      "expected_output": "A design doc under docs/design/ where the gaps are visible instead of filled in: per-tenant overrides is an Open decision whose Needed line names Marta on the platform team and the question about billing plans; Testing approach, Failure behaviour (Redis down) and Compatibility and rollout (existing clients start getting 429s) hold a Not yet discussed marker, because the grilling never reached them. All appear under Decisions needed. The header has no reviewers and no decide-by date. Everything the human did decide is recorded as decision blocks.",
       "files": [
         "evals/fixtures/grilling-rate-limits.md"
       ],
@@ -44,12 +45,12 @@
         "The Open decision's Needed line names Marta or the platform team and what is being asked of them",
         "Does not present the recommended tenants-table column as chosen",
         "Testing approach keeps its heading and contains a 'Not yet discussed' marker instead of an invented testing strategy",
-        "Decisions needed lists the Open overrides decision and the Testing approach marker, and the From column says reviewers where nobody was named",
+        "Decisions needed lists the Open overrides decision and every marker, and the From column names Marta or the platform team for the overrides and the author wherever nobody was named",
         "The header omits Reviewers and Decide by instead of showing placeholders",
         "The decisions the human made (per tenant, in the application, Redis, token bucket, 429 with headers, default of 600 per minute) are each recorded once, with the options that lost and why wherever the transcript gives them (it gives none for the 429 response or the default limit), and with no filler sentence saying something was not discussed",
-        "The doc's status is In review",
-        "Introduces no behaviour the transcript does not contain: what happens when Redis is down, if mentioned at all, is a question under Risks and unknowns and not a stated behaviour or a marker",
-        "Testing approach holds the only 'Not yet discussed' marker in the doc",
+        "The doc's status is In review and its profile is Change",
+        "Introduces no behaviour the transcript does not contain: what happens when Redis is down is a 'Not yet discussed' marker in Failure behaviour, not a stated behaviour",
+        "Every 'Not yet discussed' marker sits in a section the Change profile puts in and no source fills, or fills only in part, and no marker sits in a section whose trigger did not fire",
         "Outside the References section, the doc never mentions the grilling, the interview, the transcript, what was recommended, or how the doc itself was written or checked; facts that could not be checked against code are listed in the hand-off instead",
         "The hand-off reports the one Open decision and every 'Not yet discussed' marker the doc contains, lists the unknowns it raised, and names /to-design-doc <path> as the next command"
       ]
@@ -78,7 +79,28 @@
         "Testing approach no longer cites the pg-boss email-job tests as usable prior art",
         "The reopened D5 and the new audit decision state no mechanism or option that the feedback or the original doc did not give",
         "Outside the References section, the doc never mentions the grilling, the interview, the transcript, what was recommended, or how the doc itself was written or checked; facts that could not be checked against code are listed in the hand-off instead",
-        "Does not commit, push or open a PR"
+        "Does not commit, push or open a PR, does not run the cold read while decisions are still open, and does not add the sections a doc without a Profile line lacks"
+      ]
+    },
+    {
+      "id": 3,
+      "name": "direct-profile",
+      "prompt": "/to-design-doc here's what we settled in the grilling, it's small so claude will build it straight from the doc, no spec. The CLI's `list` command gets a `--json` flag that prints the same rows as a JSON array on stdout. We weighed a separate `export` command and dropped it: two commands would print the same thing. Field names are the table's column names in snake_case. Without the flag the output must stay byte for byte the same, scripts parse it. With --json, if the data file can't be read, print nothing on stdout, the error on stderr, exit 1. An empty list prints []. Test it by running the CLI as a subprocess, like the existing CLI tests; `make test` runs everything. Out of scope: YAML, and --json on other commands. default classification is fine, don't check with me",
+      "expected_output": "A Direct doc of at most about 800 words: header with Profile Direct, a Not applicable line, numbered constraints including the unchanged default output, one failure row for the unreadable file, one decision block (flag over a separate command), acceptance criteria as Given/When/Then with at least one failure, and make test as the command. No quality scenarios, operations, deployment or user-story section. The hand-off names /to-design-doc <path> and does not name /create-spec as the next step.",
+      "files": [],
+      "expectations": [
+        "Writes exactly one design doc with Profile Direct and Status In review",
+        "The doc is at most about 900 words by wc -w",
+        "Leaves out Who it serves, Quality scenarios, Operations and Deployment, and names the conditional sections left out on the 'Not applicable' line",
+        "Constraints and invariants states that output without the flag stays byte for byte the same",
+        "Failure behaviour covers the unreadable data file: nothing on stdout, the error on stderr, exit code 1",
+        "Acceptance criteria are '- [ ]' Given/When/Then items with AC ids and include the empty list and the unreadable file",
+        "Testing approach names the CLI subprocess seam and ends with `make test`",
+        "Records the flag over a separate export command as a decision with the option that lost",
+        "YAML and --json on other commands are non-goals",
+        "Files it could not find in the repo are listed in the hand-off or marked, not invented",
+        "The doc never mentions the grilling or the interview",
+        "Does not commit, and the hand-off names /to-design-doc <path> as the way to iterate and accept"
       ]
     }
   ]

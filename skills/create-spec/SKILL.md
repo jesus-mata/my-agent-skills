@@ -31,9 +31,10 @@ tell the human to run `/setup-matt-pocock-skills` (`/mattpocock-skills:setup-mat
 Then take the input from the argument:
 
 - **A path to a design doc** → read it in full. Its `**Status:**` must be Accepted. If it is In
-  review, stop and name `/to-design-doc <path>`. If it is Abandoned, stop. The doc is the main
-  source, and the conversation adds only what the human says in this session. Map its sections
-  with the table below.
+  review, stop and name `/to-design-doc <path>`. If it is Implemented or Superseded, stop: the doc
+  is frozen, and a further change starts with a new design doc from `/to-design-doc`. If it is
+  Abandoned, stop and say the design was dropped. The doc is the main source, and the conversation
+  adds only what the human says in this session. Map its sections with the table below.
 - **An issue (`#N` or a URL)** → read its body and comments, as the tracker doc says. For a
   wayfinder map, also read the answer of each resolved child ticket.
 - **No argument** → the decisions in this conversation. If there are none, stop and name
@@ -45,9 +46,16 @@ Then take the input from the argument:
 | Goals | Acceptance criteria and Non-functional requirements, once each goal is stated as observable behaviour |
 | Non-goals | Out of scope |
 | Who it serves | User stories |
+| Constraints and invariants | Constraints; behaviour that must keep holding → Invariants. Each cites its C-id |
+| Quality scenarios, Operations | Non-functional requirements |
+| Proposed design (building blocks, data, contracts, stack, shared rules, deployment) | Implementation decisions |
+| Failure behaviour | Acceptance criteria |
+| Security | Acceptance criteria when the control can be observed at a seam; else Non-functional requirements |
+| Compatibility and rollout, Build order | Rollout and migration |
 | Decisions, Smaller decisions | Implementation decisions, each citing its D-id |
 | Testing approach | Testing decisions |
-| Risks and unknowns | Open questions, or gaps when an acceptance criterion depends on them |
+| Acceptance criteria (a Direct doc) | Acceptance criteria |
+| Risks and unknowns | Assumptions and dependencies for an accepted risk, and a constraint or criterion it affects cites it there; else Open questions, or gaps when an acceptance criterion depends on them |
 
 Next, read the glossary and the ADRs for the area, following `domain.md`. Explore the code until
 you can name the modules the change touches, the existing seams, the tests that serve as prior
@@ -97,7 +105,8 @@ Ask them to correct the list and answer the gaps. This is a single round, not a 
 
 An answered gap becomes a source. If the human defers a gap, it moves to Open questions with the
 reason it can wait. A gap that a criterion or a seam depends on cannot be deferred; it needs an
-answer before the spec is written.
+answer before the spec is written. It depends on one when its "then" cannot be checked without the
+answer.
 
 Done when the human has confirmed the seams and every gap is answered or deferred.
 
@@ -109,6 +118,10 @@ Fill [references/template.md](references/template.md) section by section:
 - Otherwise, write the local copy to `docs/specs/<YYYY-MM-DD>-<slug>.md`, or to the repo's
   existing specs folder. The local copy is what keeps a long spec readable for `/cut-tickets`.
 
+A gap you find while writing gets the same test. When a criterion, a seam or what the
+gate runs depends on it, stop and ask. Otherwise it goes under Open questions, never only in the
+hand-off, which `/cut-tickets` does not read.
+
 Use the glossary's terms. Flag any contradiction with an ADR the way `domain.md` says.
 
 Done when all of these hold:
@@ -116,6 +129,7 @@ Done when all of these hold:
 - every criterion is a `- [ ]` Given/When/Then item that names its story or invariant, and its
   "then" can be observed at a seam in the Testing decisions table
 - every story and invariant has at least one criterion
+- no criterion depends on an open question
 - every line traces to a source, and no `[NEEDS CLARIFICATION]` remains
 - every Out of scope entry came from a source
 - implementation decisions cite the design doc's D-ids instead of restating its rationale
@@ -123,8 +137,9 @@ Done when all of these hold:
 
 ## 5. Publish
 
-Publishing makes the spec visible to others. Give the human the path and ask for a yes. Their
-edits to the file are part of the spec.
+Publishing makes the spec visible to others. Give the human the path, with every open question
+they have not seen yet, and ask for a yes. A yes given before those questions came up does not cover
+them. Their edits to the file are part of the spec.
 
 On a yes, publish the file as the tracker doc says:
 
