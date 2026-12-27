@@ -31,9 +31,9 @@ tell the human to run `/setup-matt-pocock-skills` (`/mattpocock-skills:setup-mat
 Then take the input from the argument:
 
 - **A path to a design doc** → read it in full. Its `**Status:**` must be Accepted. If it is In
-  review, stop and name `/to-design-doc <path>`. If it is Abandoned, stop. The doc is the main
-  source, and the conversation adds only what the human says in this session. Map its sections
-  with the table below.
+  review, stop and name `/to-design-doc <path>`. If it is Implemented, Superseded or Abandoned,
+  stop. The doc is the main source, and the conversation adds only what the human says in this
+  session. Map its sections with the table below.
 - **An issue (`#N` or a URL)** → read its body and comments, as the tracker doc says. For a
   wayfinder map, also read the answer of each resolved child ticket.
 - **No argument** → the decisions in this conversation. If there are none, stop and name
@@ -45,9 +45,16 @@ Then take the input from the argument:
 | Goals | Acceptance criteria and Non-functional requirements, once each goal is stated as observable behaviour |
 | Non-goals | Out of scope |
 | Who it serves | User stories |
+| Constraints and invariants | Constraints; behaviour that must keep holding → Invariants. Each cites its C-id |
+| Quality scenarios, Operations | Non-functional requirements |
+| Proposed design (building blocks, data, contracts, stack, shared rules, deployment) | Implementation decisions |
+| Failure behaviour | Acceptance criteria |
+| Security | Acceptance criteria when the control can be observed at a seam; else Non-functional requirements |
+| Compatibility and rollout, Build order | Rollout and migration |
 | Decisions, Smaller decisions | Implementation decisions, each citing its D-id |
 | Testing approach | Testing decisions |
-| Risks and unknowns | Open questions, or gaps when an acceptance criterion depends on them |
+| Acceptance criteria (a Direct doc) | Acceptance criteria |
+| Risks and unknowns | Assumptions and dependencies for an accepted risk; else Open questions, or gaps when an acceptance criterion depends on them |
 
 Next, read the glossary and the ADRs for the area, following `domain.md`. Explore the code until
 you can name the modules the change touches, the existing seams, the tests that serve as prior

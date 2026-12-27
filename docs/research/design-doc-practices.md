@@ -7,6 +7,10 @@ it is the input to `/to-spec`.
 Researched 2026-11-26 by a research subagent reading the sources listed at the end. The claims
 below are its findings; I have not re-read each source myself.
 
+Extended and corrected on 2026-12-26 by
+[architecture-doc-practices.md](architecture-doc-practices.md): its section 1 lists the claims
+here that turned out to be outdated or overstated.
+
 - **[unverified]** marks claims the research could not check against a source it fetched.
 - **Rec:** marks a choice made for the skill, as opposed to evidence.
 
