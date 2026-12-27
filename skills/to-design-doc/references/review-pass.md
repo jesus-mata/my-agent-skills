@@ -40,11 +40,12 @@ Each piece of feedback leads to one outcome. Block format and the review note ar
 | A question from a reviewer or the author that no decision covers | A new Open decision at the next free id, with the options the feedback gives and no others. |
 | An answer to a `Not yet discussed` marker | The marker is replaced by the content. |
 
-A changed decision **ripples**. Re-read every decision that lists it under "Depends on". Where
-the old choice no longer holds and the feedback does not settle the new one, that decision
-becomes Open. When only part of it falls, such as the mechanism but not the rule, reopen it for
-that part and say in the block what still stands. Do the same for every section that rests on the
-old choice: what no longer holds and has no new answer becomes a marker.
+A changed or new decision **ripples**, in both directions. Re-read each decision it depends on, from
+the title to the accepted costs, and rewrite what is no longer true. Re-read every decision that
+lists it under "Depends on". Where the old choice no longer holds and the feedback does not settle
+the new one, that decision becomes Open. When only part of it falls, such as the mechanism but not
+the rule, reopen it for that part and say in the block what still stands. Do the same for every
+section that rests on the old choice: what no longer holds and has no new answer becomes a marker.
 
 Then bring every other section in line with the decisions as they now stand, diagrams included. A
 new answer replaces the text it makes false. Check the template's section table again, since a
@@ -65,7 +66,8 @@ mentioned only in a block's options that lost and its review note.
   - every external dependency has a decided failure behaviour, wherever the doc states it
   - every hard-to-reverse decision names an option that lost, or the author confirms none was
     considered
-  - no two sections contradict each other
+  - no two statements contradict each other: re-read the whole doc for this, not only what this
+    pass changed
 
   Then ask the author to confirm acceptance. On yes, the header becomes `**Status:** Accepted`
   with `**Accepted:** <YYYY-MM-DD>`, and the body of "Decisions needed" becomes "None. Accepted
@@ -76,7 +78,8 @@ mentioned only in a block's options that lost and its review note.
 ## 4. Hand off
 
 The file stays uncommitted: committing and sharing it are the author's. Tell them what changed,
-decision by decision, and any new claim about the current system you could not check. Then:
+decision by decision, any new claim about the current system you could not check, and each rule,
+reason or behaviour you inferred and no source states. Then:
 
 - **In review**: what remains, each item with what it needs and from whom. For Open decisions
   that are the author's own to settle, name `/grilling <path>` (`/mattpocock-skills:grilling`),

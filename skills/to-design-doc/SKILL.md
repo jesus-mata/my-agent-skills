@@ -77,10 +77,10 @@ walk the grilling from its first question to its last and build the inventory:
 - **Gaps**: branches the grilling left unresolved, and every section the profile calls for in
   [references/template.md](references/template.md) that no source can fill.
 - **Unknowns**: holes you notice yourself that no section above covers, such as a missing state
-  or an unstated assumption. They go under "Risks and unknowns" as questions, and the doc can be
-  Accepted with them standing. A hole whose answer would change scope, stored data, security or a
-  contract is a gap instead, and with no section of its own its marker goes under "Proposed
-  design".
+  or an unstated assumption. Ask of each one: would its answer change scope, stored data, security
+  or a contract? If it would, it is a gap, and with no section of its own its marker goes under
+  "Proposed design". If not, it goes under "Risks and unknowns" as a question, and the doc can be
+  Accepted with it standing.
 
 Pick the profile, then run the template's section table: each conditional section is in when its
 trigger fires, and otherwise goes on the "Not applicable" line.
@@ -137,6 +137,8 @@ The file stays uncommitted: committing and sharing it are the human's. Tell them
 - the path, the profile, and how many decisions are Proposed, how many are Open, and how many
   markers remain, with each marker as a question they can answer
 - the claims about the current system you could not check against the code
+- each rule, reason or behaviour in the doc that you inferred and no source states, so they can
+  confirm it or strike it
 - the unknowns you raised, so they can take the ones that matter back to `/grilling`
 - how to iterate: edit the doc or leave notes in it, or collect a reviewer's feedback, then run
   `/to-design-doc <path>`. The same command accepts the doc once nothing is open.

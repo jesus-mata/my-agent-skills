@@ -10,15 +10,25 @@ so, and name the first pass as the way to propose a further change.
 
 ## 1. Compare the doc with the build
 
-Read the doc in full, then the code. Check each decision, constraint, contract, building block
-and failure behaviour. Where the build differs, ask the author which is right:
+Read the doc in full, then the code. Check each decision, constraint, contract, building block,
+failure behaviour and test the doc promises. Where the build differs, ask the author which is right.
+Where the build meets a case the doc never decided, and the outcome changes behaviour, stored data,
+security or a contract, ask what should happen:
 
 - **The build is right** → the doc changes to match, with the review note from
   [decision-block.md](decision-block.md).
 - **The doc is right** → it is a defect in the build. List it in the hand-off; the doc stays
   Accepted until it is fixed.
+- **The doc does not decide it** → the author's answer goes into the doc, with a review note. If
+  the build does something else, that is a defect too.
 
-Done when every one of those items matches the code or is on the list of defects.
+A change to the doc ripples as step 2 of [review-pass.md](review-pass.md) says, "Testing approach"
+included. Once the author has fixed the defects, run this step again over every item, not only the
+ones that failed.
+
+Done when every one of those items matches the code or is on the list of defects, and the author has
+ruled on every difference and every undecided case you found, the harmless-looking ones included. A
+ruling may be to accept the risk; anything left as a question keeps the doc Accepted.
 
 ## 2. Freeze the doc
 
@@ -27,6 +37,9 @@ With no defects left, the header becomes `**Status:** Implemented` with
 becomes `Superseded by <link>`. From here a further change gets a new design doc.
 
 ## 3. Update ARCHITECTURE.md
+
+Only once step 2 has set the doc to Implemented. While a defect stands, leave the file as it is and
+go to step 4.
 
 It says what is true of the system **now**, for an agent about to change it. A stale one does
 more harm than none, so it holds only what changes slowly.
